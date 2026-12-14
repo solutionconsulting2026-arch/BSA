@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bank Statement Analyser</title><style>
+  *{box-sizing:border-box}body{margin:0;padding:16px;background:#F5F7FB;color:#0F172A;font:13px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .card{background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .ttl h1{margin:0;font-size:15px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
+  .ttl h2{margin:0;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
+  .ic{width:18px;height:18px;border-radius:4px;background:#E8ECFB;color:#3B4CC0;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .desc{color:#64748B;font-size:12px;margin:0 0 12px}
+  .sp{flex:1}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#E8ECFB;color:#3B4CC0}
+  .tag.g{background:#DCFCE7;color:#15803D}.tag.a{background:#FEF3C7;color:#B45309}.tag.r{background:#FEE2E2;color:#B91C1C}.tag.s{background:#F1F5F9;color:#475569}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .kpis.k4{grid-template-columns:repeat(4,1fr)}.kpis.k3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.kpis.k4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.kpis,.kpis.k4,.kpis.k3{grid-template-columns:1fr}}
+  .kpi{border:1px solid #E3E8EF;border-radius:8px;padding:10px 12px;background:#FBFCFE}
+  .kpi .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:600}
+  .kpi .v{font-size:19px;font-weight:700;color:#1E2A5A;margin:3px 0 1px}.kpi .s{font-size:11px;color:#64748B}
+  .kpi.g .v{color:#15803D}.kpi.a .v{color:#B45309}.kpi.p .v{color:#6D28D9}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:#F1F4F9;color:#475569;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;text-align:right;padding:7px 8px;white-space:nowrap}
+  td{padding:6px 8px;border-bottom:1px solid #EEF1F6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal}
+  td.l,th.l{text-align:left;white-space:normal}
+  tr.hl td{background:#F3F6FF;font-weight:700;color:#1E2A5A}tr.sec td{font-weight:700;color:#1E2A5A;background:#FAFBFD}
+  .tw{overflow-x:auto}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:12px}.kv div:nth-child(even){text-align:right;font-weight:600}
+  .scale{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:10px 0 4px}
+  .scale div{height:22px;border-radius:3px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;opacity:.3}
+  .scale div.on{opacity:1;outline:2px solid #1E2A5A;outline-offset:1px}
+  .scl{display:flex;justify-content:space-between;font-size:11px;color:#64748B}
+  .route{border:1px solid #E3E8EF;border-radius:8px;padding:12px 14px}.route.ok{border-color:#86EFAC;background:#F6FEF9}.route.no{border-color:#FECACA;background:#FFF8F8}
+  .route h3{margin:0 0 8px;font-size:13px;display:flex;gap:8px;align-items:center}
+  .foot{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:6px}</style></head><body>
+  <div class="card">
+    <div class="ttl"><span class="ic">▤</span><h1>Bank Statement Analyser &amp; Dual-Track Classifier</h1><span class="sp"></span></div>
+    <p class="desc">RHB Bank Berhad (2-14012-0058773-3) · Maybank Islamic Berhad (5621-9930-4418)</p>
+    <div class="kpis">
+      <div class="kpi "><div class="l">Monthly business income</div><div class="v">RM 326,387</div><div class="s">Net cash flow (85%) RM 65,341</div></div>
+      <div class="kpi "><div class="l">Monthly loan &amp; commitments</div><div class="v">RM 16,833</div><div class="s">+ proposed instalment RM 15,281</div></div>
+      <div class="kpi p"><div class="l">Related party payments</div><div class="v">RM 8,667/mo</div><div class="s">Excluded from DSR</div></div>
+      <div class="kpi g"><div class="l">Live DSR</div><div class="v">49.1%</div><div class="s">Policy max 75%</div></div>
+      <div class="kpi g"><div class="l">Live DSCR coverage</div><div class="v">2.03x</div><div class="s">Minimum benchmark 1.25x</div></div>
+      <div class="kpi "><div class="l">Combined 2-bank avg EOD</div><div class="v">RM 333,367</div><div class="s">Average end-of-day balance</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="ttl"><span class="ic">∑</span><h2>Bank Statement Analyser Summary</h2><span class="sp"></span></div>
+    <div class="tw"><table><tr><th>Item (RM)</th><th>FEB-25</th><th>MAR-25</th><th>APR-25</th><th>MAY-25</th><th>JUN-25</th><th>JUL-25</th><th>Annualised (12M)</th></tr>
+    <tr class=""><td>Total no. of credit transactions</td><td>22</td><td>23</td><td>23</td><td>23</td><td>23</td><td>22</td><td>272</td></tr>
+    <tr class=""><td>Total amount of credit transactions</td><td>367,844.26</td><td>412,424.19</td><td>381,658.28</td><td>366,327.20</td><td>451,062.43</td><td>368,864.32</td><td>4,696,361.36</td></tr>
+    <tr class=""><td>(A) Own account transfers</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>480,000.00</td></tr>
+    <tr class=""><td>(C) Non-business credits</td><td>55.79</td><td>58.66</td><td>47.52</td><td>1,226.60</td><td>43.98</td><td>28.44</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class=""><td>(E) Loan disbursements</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class=""><td>(G) Related party credits</td><td>0.00</td><td>50,000.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class=""><td>(I) Returned cheque reversals</td><td>0.00</td><td>0.00</td><td>18,400.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class=""><td>(P) Window dressing</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>80,000.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class="hl"><td>Net credit transactions (excl. A+C+E+G+I+P)</td><td>327,788.47</td><td>322,365.53</td><td>323,210.76</td><td>325,100.60</td><td>331,018.45</td><td>328,835.88</td><td>3,916,639.38</td></tr>
+    <tr class=""><td>Total amount of debit transactions</td><td>320,000.48</td><td>352,348.64</td><td>334,804.76</td><td>364,948.36</td><td>315,949.13</td><td>450,436.90</td><td>4,276,976.54</td></tr>
+    <tr class=""><td>Own transactions (debit)</td><td>40,000.00</td><td>90,000.00</td><td>40,000.00</td><td>90,000.00</td><td>40,000.00</td><td>90,000.00</td><td>780,000.00</td></tr>
+    <tr class=""><td>Loan &amp; HP commitments</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>201,996.00</td></tr>
+    <tr class=""><td>Payments to related parties</td><td>20,000.00</td><td>0.00</td><td>8,000.00</td><td>8,000.00</td><td>8,000.00</td><td>8,000.00</td><td>104,000.00</td></tr>
+    <tr class=""><td>Outward returned cheques (no.)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td><span style="color:#94A3B8">one-off</span></td></tr>
+    <tr class="hl"><td>Net operating cash flow</td><td>84,620.99</td><td>76,849.89</td><td>71,639.00</td><td>74,985.24</td><td>79,902.32</td><td>73,231.98</td><td>922,458.84</td></tr></table></div></div>
+  <div class="card"><div class="ttl"><span class="ic">≈</span><h2>EOD Liquidity Metrics</h2><span class="sp"></span></div>
+    <div class="tw"><table><tr><th>Metric (RM)</th><th>FEB-25</th><th>MAR-25</th><th>APR-25</th><th>MAY-25</th><th>JUN-25</th><th>JUL-25</th><th>6M average</th></tr><tr class="sec"><td colspan="8">RHB Bank Berhad · 2-14012-0058773-3</td></tr>
+    <tr><td>Lowest EOD</td><td>90,869.57</td><td>126,239.46</td><td>164,364.06</td><td>187,244.26</td><td>165,510.06</td><td>207,157.75</td><td></td></tr><tr><td>Highest EOD</td><td>182,057.68</td><td>247,341.05</td><td>257,401.40</td><td>284,369.92</td><td>313,864.24</td><td>303,010.60</td><td></td></tr><tr><td>Average EOD</td><td>149,967.63</td><td>200,505.83</td><td>221,603.44</td><td>232,626.75</td><td>234,281.32</td><td>254,582.61</td><td>216,545.90</td></tr><tr><td>Month-end closing</td><td>137,239.46</td><td>175,364.06</td><td>206,118.92</td><td>192,570.99</td><td>308,480.66</td><td>207,157.75</td><td></td></tr><tr class="sec"><td colspan="8">Maybank Islamic Berhad · 5621-9930-4418</td></tr>
+    <tr><td>Lowest EOD</td><td>41,250.55</td><td>64,305.07</td><td>86,256.02</td><td>102,354.68</td><td>117,281.45</td><td>136,485.08</td><td></td></tr><tr><td>Highest EOD</td><td>104,249.28</td><td>126,197.36</td><td>142,307.16</td><td>157,254.85</td><td>176,441.10</td><td>196,206.97</td><td></td></tr><tr><td>Average EOD</td><td>68,458.72</td><td>90,530.18</td><td>108,817.38</td><td>124,712.29</td><td>142,752.85</td><td>161,555.70</td><td>116,821.52</td></tr><tr><td>Month-end closing</td><td>64,305.07</td><td>86,256.02</td><td>102,354.68</td><td>117,281.45</td><td>136,485.08</td><td>156,235.41</td><td></td></tr></table></div></div>
+  <div class="card"><div class="ttl"><span class="ic">⇄</span><h2>Monthly Transaction Breakdown — Sales Reclassification (On Hold) vs Credit Concurrence</h2><span class="sp"></span></div>
+    <p class="desc">Sales reclassifications stay on hold until the credit approver concurs. Only concurred tags change the figures above.</p>
+    <div class="tw"><table><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Description</th><th>Debit</th><th>Credit</th><th class="l">System tag</th><th class="l">Sales reclassification</th><th class="l">Credit approver action</th><th class="l">Effective tag</th></tr><tr><td>04/06/2025</td><td class="l">RHB</td><td class="l">IBG CR PETRONAS DAGANGAN BHD INV-9018</td><td></td><td>83,481.45</td>
+      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>11/06/2025</td><td class="l">RHB</td><td class="l">RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT</td><td></td><td>55,002.11</td>
+      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>17/06/2025</td><td class="l">RHB</td><td class="l">IBG CR MEGA LOGISTICS PROGRESS BILLING PB-06</td><td></td><td>40,929.99</td>
+      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>05/03/2025</td><td class="l">RHB</td><td class="l">IBG CR SITI BINTI KASSIM - DIRECTOR ADVANCE</td><td></td><td>50,000.00</td>
+      <td class="l"><span class="tag s">Related party credit</span></td><td class="l"><span class="tag a">Business income</span></td><td class="l"><span class="tag r">Rejected</span></td><td class="l"><b>Related party credit</b></td></tr><tr><td>27/06/2025</td><td class="l">RHB</td><td class="l">CASH DEPOSIT - COUNTER SERI KEMBANGAN</td><td></td><td>80,000.00</td>
+      <td class="l"><span class="tag s">Window dressing</span></td><td class="l"><span class="tag a">Business income</span></td><td class="l"><span class="tag r">Rejected</span></td><td class="l"><b>Window dressing</b></td></tr><tr><td>16/04/2025</td><td class="l">RHB</td><td class="l">RETURNED CHQ 000452 - REFER TO DRAWER</td><td></td><td>18,400.00</td>
+      <td class="l"><span class="tag s">Returned cheque reversal</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Returned cheque reversal</b></td></tr><tr><td>05/06/2025</td><td class="l">RHB</td><td class="l">GIRO DR MAYBANK SME TERM FINANCING INST</td><td>12,200.00</td><td></td>
+      <td class="l"><span class="tag s">Loan / HP commitment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Loan / HP commitment</b></td></tr><tr><td>07/06/2025</td><td class="l">RHB</td><td class="l">AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY</td><td>4,633.00</td><td></td>
+      <td class="l"><span class="tag s">Loan / HP commitment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Loan / HP commitment</b></td></tr><tr><td>01/06/2025</td><td class="l">RHB</td><td class="l">RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG</td><td>11,000.00</td><td></td>
+      <td class="l"><span class="tag s">Operating payment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Operating payment</b></td></tr><tr><td>28/06/2025</td><td class="l">RHB</td><td class="l">FUND TRF TO SITI KASSIM HOLDINGS SDN BHD</td><td>8,000.00</td><td></td>
+      <td class="l"><span class="tag s">Payment to related party</span></td><td class="l"><span class="tag a">Operating payment</span></td><td class="l"><span class="tag a">On hold</span></td><td class="l"><b>Payment to related party</b></td></tr><tr><td>26/06/2025</td><td class="l">RHB</td><td class="l">IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI</td><td></td><td>40,000.00</td>
+      <td class="l"><span class="tag s">Own transaction</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Own transaction</b></td></tr></table></div></div>
+  <div class="card"><div class="ttl"><span class="ic">!</span><h2>Exceptions Noted</h2><span class="sp"></span></div>
+    <table>
+      <tr><td>Window dressing</td><td class="l">RM 80,000 counter cash deposit on 2025-06-27, withdrawn on 2025-07-02</td><td><span class="tag r">Excluded</span></td></tr>
+      <tr><td>Outward returned cheque</td><td class="l">1 cheque, RM 18,400, returned 2025-04-14 (refer to drawer), settled by IBG</td><td><span class="tag a">Noted</span></td></tr>
+      <tr><td>Related party</td><td class="l">RM 52,000 paid to Siti Kassim Holdings Sdn Bhd; RM 50,000 director advance received</td><td><span class="tag a">Excluded</span></td></tr>
+      <tr><td>Customer concentration</td><td class="l">Top customer Petronas Dagangan Bhd at 26.1% of business credits</td><td><span class="tag g">Within 40%</span></td></tr>
+    </table></div><div class="foot">Sample data for demonstration · Nusantara Organic Foods Sdn Bhd · APP-2026-APP01</div></body></html>
