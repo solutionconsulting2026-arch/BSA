@@ -1,89 +1,559 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bank Statement Analyser</title><style>
-  *{box-sizing:border-box}body{margin:0;padding:16px;background:#fff;color:#0F172A;font:13px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .card{background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:16px 18px;margin-bottom:14px}
-  .ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-  .ttl h1{margin:0;font-size:15px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
-  .ttl h2{margin:0;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
-  .ic{width:18px;height:18px;border-radius:4px;background:#E8ECFB;color:#3B4CC0;display:grid;place-items:center;font-size:11px;font-weight:700}
-  .desc{color:#64748B;font-size:12px;margin:0 0 12px}
-  .sp{flex:1}
-  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#E8ECFB;color:#3B4CC0}
-  .tag.g{background:#DCFCE7;color:#15803D}.tag.a{background:#FEF3C7;color:#B45309}.tag.r{background:#FEE2E2;color:#B91C1C}.tag.s{background:#F1F5F9;color:#475569}
-  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-  .kpis.k4{grid-template-columns:repeat(4,1fr)}.kpis.k3{grid-template-columns:repeat(3,1fr)}
-  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.kpis.k4{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:640px){.kpis,.kpis.k4,.kpis.k3{grid-template-columns:1fr}}
-  .kpi{border:1px solid #E3E8EF;border-radius:8px;padding:10px 12px;background:#FBFCFE}
-  .kpi .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:600}
-  .kpi .v{font-size:19px;font-weight:700;color:#1E2A5A;margin:3px 0 1px}.kpi .s{font-size:11px;color:#64748B}
-  .kpi.g .v{color:#15803D}.kpi.a .v{color:#B45309}.kpi.p .v{color:#6D28D9}
-  table{width:100%;border-collapse:collapse;font-size:12px}
-  th{background:#F1F4F9;color:#475569;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;text-align:right;padding:7px 8px;white-space:nowrap}
-  td{padding:6px 8px;border-bottom:1px solid #EEF1F6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  th:first-child,td:first-child{text-align:left;white-space:normal}
-  td.l,th.l{text-align:left;white-space:normal}
-  tr.hl td{background:#F3F6FF;font-weight:700;color:#1E2A5A}tr.sec td{font-weight:700;color:#1E2A5A;background:#FAFBFD}
-  .tw{overflow-x:auto}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}
-  .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:12px}.kv div:nth-child(even){text-align:right;font-weight:600}
-  .scale{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:10px 0 4px}
-  .scale div{height:22px;border-radius:3px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;opacity:.3}
-  .scale div.on{opacity:1;outline:2px solid #1E2A5A;outline-offset:1px}
-  .scl{display:flex;justify-content:space-between;font-size:11px;color:#64748B}
-  .route{border:1px solid #E3E8EF;border-radius:8px;padding:12px 14px}.route.ok{border-color:#86EFAC;background:#F6FEF9}.route.no{border-color:#FECACA;background:#FFF8F8}
-  .route h3{margin:0 0 8px;font-size:13px;display:flex;gap:8px;align-items:center}
-  .foot{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:6px}</style></head><body>
-  <div class="card">
-    <div class="ttl"><span class="ic">▤</span><h1>Bank Statement Analyser &amp; Dual-Track Classifier</h1><span class="sp"></span></div>
-    <p class="desc">RHB Bank Berhad (2-14012-0058773-3) · Maybank Islamic Berhad (5621-9930-4418)</p>
-    <div class="kpis">
-      <div class="kpi "><div class="l">Monthly business income</div><div class="v">RM 326,387</div><div class="s">Net cash flow (85%) RM 65,341</div></div>
-      <div class="kpi "><div class="l">Monthly loan &amp; commitments</div><div class="v">RM 16,833</div><div class="s">+ proposed instalment RM 15,281</div></div>
-      <div class="kpi p"><div class="l">Related party payments</div><div class="v">RM 8,667/mo</div><div class="s">Excluded from DSR</div></div>
-      <div class="kpi g"><div class="l">Live DSR</div><div class="v">49.1%</div><div class="s">Policy max 75%</div></div>
-      <div class="kpi g"><div class="l">Live DSCR coverage</div><div class="v">2.03x</div><div class="s">Minimum benchmark 1.25x</div></div>
-      <div class="kpi "><div class="l">Combined 2-bank avg EOD</div><div class="v">RM 333,367</div><div class="s">Average end-of-day balance</div></div>
-    </div>
-  </div>
-  <div class="card"><div class="ttl"><span class="ic">∑</span><h2>Bank Statement Analyser Summary</h2><span class="sp"></span></div>
-    <div class="tw"><table><tr><th>Item (RM)</th><th>FEB-25</th><th>MAR-25</th><th>APR-25</th><th>MAY-25</th><th>JUN-25</th><th>JUL-25</th><th>Annualised (12M)</th></tr>
-    <tr class=""><td>Total no. of credit transactions</td><td>22</td><td>23</td><td>23</td><td>23</td><td>23</td><td>22</td><td>272</td></tr>
-    <tr class=""><td>Total amount of credit transactions</td><td>367,844.26</td><td>412,424.19</td><td>381,658.28</td><td>366,327.20</td><td>451,062.43</td><td>368,864.32</td><td>4,696,361.36</td></tr>
-    <tr class=""><td>(A) Own account transfers</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>40,000.00</td><td>480,000.00</td></tr>
-    <tr class=""><td>(C) Non-business credits</td><td>55.79</td><td>58.66</td><td>47.52</td><td>1,226.60</td><td>43.98</td><td>28.44</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class=""><td>(E) Loan disbursements</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class=""><td>(G) Related party credits</td><td>0.00</td><td>50,000.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class=""><td>(I) Returned cheque reversals</td><td>0.00</td><td>0.00</td><td>18,400.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class=""><td>(P) Window dressing</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>80,000.00</td><td>0.00</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class="hl"><td>Net credit transactions (excl. A+C+E+G+I+P)</td><td>327,788.47</td><td>322,365.53</td><td>323,210.76</td><td>325,100.60</td><td>331,018.45</td><td>328,835.88</td><td>3,916,639.38</td></tr>
-    <tr class=""><td>Total amount of debit transactions</td><td>320,000.48</td><td>352,348.64</td><td>334,804.76</td><td>364,948.36</td><td>315,949.13</td><td>450,436.90</td><td>4,276,976.54</td></tr>
-    <tr class=""><td>Own transactions (debit)</td><td>40,000.00</td><td>90,000.00</td><td>40,000.00</td><td>90,000.00</td><td>40,000.00</td><td>90,000.00</td><td>780,000.00</td></tr>
-    <tr class=""><td>Loan &amp; HP commitments</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>16,833.00</td><td>201,996.00</td></tr>
-    <tr class=""><td>Payments to related parties</td><td>20,000.00</td><td>0.00</td><td>8,000.00</td><td>8,000.00</td><td>8,000.00</td><td>8,000.00</td><td>104,000.00</td></tr>
-    <tr class=""><td>Outward returned cheques (no.)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td><span style="color:#94A3B8">one-off</span></td></tr>
-    <tr class="hl"><td>Net operating cash flow</td><td>84,620.99</td><td>76,849.89</td><td>71,639.00</td><td>74,985.24</td><td>79,902.32</td><td>73,231.98</td><td>922,458.84</td></tr></table></div></div>
-  <div class="card"><div class="ttl"><span class="ic">≈</span><h2>EOD Liquidity Metrics</h2><span class="sp"></span></div>
-    <div class="tw"><table><tr><th>Metric (RM)</th><th>FEB-25</th><th>MAR-25</th><th>APR-25</th><th>MAY-25</th><th>JUN-25</th><th>JUL-25</th><th>6M average</th></tr><tr class="sec"><td colspan="8">RHB Bank Berhad · 2-14012-0058773-3</td></tr>
-    <tr><td>Lowest EOD</td><td>90,869.57</td><td>126,239.46</td><td>164,364.06</td><td>187,244.26</td><td>165,510.06</td><td>207,157.75</td><td></td></tr><tr><td>Highest EOD</td><td>182,057.68</td><td>247,341.05</td><td>257,401.40</td><td>284,369.92</td><td>313,864.24</td><td>303,010.60</td><td></td></tr><tr><td>Average EOD</td><td>149,967.63</td><td>200,505.83</td><td>221,603.44</td><td>232,626.75</td><td>234,281.32</td><td>254,582.61</td><td>216,545.90</td></tr><tr><td>Month-end closing</td><td>137,239.46</td><td>175,364.06</td><td>206,118.92</td><td>192,570.99</td><td>308,480.66</td><td>207,157.75</td><td></td></tr><tr class="sec"><td colspan="8">Maybank Islamic Berhad · 5621-9930-4418</td></tr>
-    <tr><td>Lowest EOD</td><td>41,250.55</td><td>64,305.07</td><td>86,256.02</td><td>102,354.68</td><td>117,281.45</td><td>136,485.08</td><td></td></tr><tr><td>Highest EOD</td><td>104,249.28</td><td>126,197.36</td><td>142,307.16</td><td>157,254.85</td><td>176,441.10</td><td>196,206.97</td><td></td></tr><tr><td>Average EOD</td><td>68,458.72</td><td>90,530.18</td><td>108,817.38</td><td>124,712.29</td><td>142,752.85</td><td>161,555.70</td><td>116,821.52</td></tr><tr><td>Month-end closing</td><td>64,305.07</td><td>86,256.02</td><td>102,354.68</td><td>117,281.45</td><td>136,485.08</td><td>156,235.41</td><td></td></tr></table></div></div>
-  <div class="card"><div class="ttl"><span class="ic">⇄</span><h2>Monthly Transaction Breakdown — Sales Reclassification (On Hold) vs Credit Concurrence</h2><span class="sp"></span></div>
-    <p class="desc">Sales reclassifications stay on hold until the credit approver concurs. Only concurred tags change the figures above.</p>
-    <div class="tw"><table><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Description</th><th>Debit</th><th>Credit</th><th class="l">System tag</th><th class="l">Sales reclassification</th><th class="l">Credit approver action</th><th class="l">Effective tag</th></tr><tr><td>04/06/2025</td><td class="l">RHB</td><td class="l">IBG CR PETRONAS DAGANGAN BHD INV-9018</td><td></td><td>83,481.45</td>
-      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>11/06/2025</td><td class="l">RHB</td><td class="l">RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT</td><td></td><td>55,002.11</td>
-      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>17/06/2025</td><td class="l">RHB</td><td class="l">IBG CR MEGA LOGISTICS PROGRESS BILLING PB-06</td><td></td><td>40,929.99</td>
-      <td class="l"><span class="tag s">Business income</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Business income</b></td></tr><tr><td>05/03/2025</td><td class="l">RHB</td><td class="l">IBG CR SITI BINTI KASSIM - DIRECTOR ADVANCE</td><td></td><td>50,000.00</td>
-      <td class="l"><span class="tag s">Related party credit</span></td><td class="l"><span class="tag a">Business income</span></td><td class="l"><span class="tag r">Rejected</span></td><td class="l"><b>Related party credit</b></td></tr><tr><td>27/06/2025</td><td class="l">RHB</td><td class="l">CASH DEPOSIT - COUNTER SERI KEMBANGAN</td><td></td><td>80,000.00</td>
-      <td class="l"><span class="tag s">Window dressing</span></td><td class="l"><span class="tag a">Business income</span></td><td class="l"><span class="tag r">Rejected</span></td><td class="l"><b>Window dressing</b></td></tr><tr><td>16/04/2025</td><td class="l">RHB</td><td class="l">RETURNED CHQ 000452 - REFER TO DRAWER</td><td></td><td>18,400.00</td>
-      <td class="l"><span class="tag s">Returned cheque reversal</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Returned cheque reversal</b></td></tr><tr><td>05/06/2025</td><td class="l">RHB</td><td class="l">GIRO DR MAYBANK SME TERM FINANCING INST</td><td>12,200.00</td><td></td>
-      <td class="l"><span class="tag s">Loan / HP commitment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Loan / HP commitment</b></td></tr><tr><td>07/06/2025</td><td class="l">RHB</td><td class="l">AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY</td><td>4,633.00</td><td></td>
-      <td class="l"><span class="tag s">Loan / HP commitment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Loan / HP commitment</b></td></tr><tr><td>01/06/2025</td><td class="l">RHB</td><td class="l">RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG</td><td>11,000.00</td><td></td>
-      <td class="l"><span class="tag s">Operating payment</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Operating payment</b></td></tr><tr><td>28/06/2025</td><td class="l">RHB</td><td class="l">FUND TRF TO SITI KASSIM HOLDINGS SDN BHD</td><td>8,000.00</td><td></td>
-      <td class="l"><span class="tag s">Payment to related party</span></td><td class="l"><span class="tag a">Operating payment</span></td><td class="l"><span class="tag a">On hold</span></td><td class="l"><b>Payment to related party</b></td></tr><tr><td>26/06/2025</td><td class="l">RHB</td><td class="l">IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI</td><td></td><td>40,000.00</td>
-      <td class="l"><span class="tag s">Own transaction</span></td><td class="l"><span style="color:#94A3B8">No change</span></td><td class="l"><span class="tag g">Concurred</span></td><td class="l"><b>Own transaction</b></td></tr></table></div></div>
-  <div class="card"><div class="ttl"><span class="ic">!</span><h2>Exceptions Noted</h2><span class="sp"></span></div>
-    <table>
-      <tr><td>Window dressing</td><td class="l">RM 80,000 counter cash deposit on 2025-06-27, withdrawn on 2025-07-02</td><td><span class="tag r">Excluded</span></td></tr>
-      <tr><td>Outward returned cheque</td><td class="l">1 cheque, RM 18,400, returned 2025-04-14 (refer to drawer), settled by IBG</td><td><span class="tag a">Noted</span></td></tr>
-      <tr><td>Related party</td><td class="l">RM 52,000 paid to Siti Kassim Holdings Sdn Bhd; RM 50,000 director advance received</td><td><span class="tag a">Excluded</span></td></tr>
-      <tr><td>Customer concentration</td><td class="l">Top customer Petronas Dagangan Bhd at 26.1% of business credits</td><td><span class="tag g">Within 40%</span></td></tr>
-    </table></div><div class="foot">Sample data for demonstration · Nusantara Organic Foods Sdn Bhd · APP-2026-APP01</div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Statement Analyser</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#fff;color:#0F172A;font:13px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.card{background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ttl h1{margin:0;font-size:15px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
+.ttl h2{margin:0;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:#1E2A5A}
+.ic{width:18px;height:18px;border-radius:4px;background:#E8ECFB;color:#3B4CC0;display:grid;place-items:center;font-size:11px;font-weight:700}
+.ic.ai{background:linear-gradient(135deg,#7C3AED,#2563EB);color:#fff}
+.desc{color:#64748B;font-size:12px;margin:0 0 12px}
+.sp{flex:1}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#E8ECFB;color:#3B4CC0;white-space:nowrap}
+.tag.g{background:#DCFCE7;color:#15803D}.tag.a{background:#FEF3C7;color:#B45309}.tag.r{background:#FEE2E2;color:#B91C1C}.tag.s{background:#F1F5F9;color:#475569}.tag.p{background:#EDE9FE;color:#6D28D9}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.kpis{grid-template-columns:1fr}}
+.kpi{border:1px solid #E3E8EF;border-radius:8px;padding:10px 12px;background:#FBFCFE;transition:background .4s}
+.kpi.flash{background:#FFFBEB}
+.kpi .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:600}
+.kpi .v{font-size:19px;font-weight:700;color:#1E2A5A;margin:3px 0 1px}.kpi .s{font-size:11px;color:#64748B}
+.kpi.g .v{color:#15803D}.kpi.a .v{color:#B45309}.kpi.r .v{color:#B91C1C}.kpi.p .v{color:#6D28D9}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#F1F4F9;color:#475569;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;text-align:right;padding:7px 8px;white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:6px 8px;border-bottom:1px solid #EEF1F6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.l,th.l{text-align:left;white-space:normal}
+tr.hl td{background:#F3F6FF;font-weight:700;color:#1E2A5A}tr.sec td{font-weight:700;color:#1E2A5A;background:#FAFBFD}
+tr.chg td{background:#FFFDF5}
+.tw{overflow:auto}
+.tw.tall{max-height:560px;border:1px solid #EEF1F6;border-radius:8px}
+.btn{border:1px solid #D5DCE6;background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:12px;font-weight:600;color:#1E2A5A;white-space:nowrap}
+.btn:hover{background:#F5F7FB}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:#0057A8;border-color:#0057A8;color:#fff}.btn.pri:hover{background:#004485}
+.btn.ai{background:linear-gradient(135deg,#7C3AED,#2563EB);border:0;color:#fff}
+.btn.xs{padding:3px 8px;font-size:11px}
+.btn.ok{border-color:#86EFAC;color:#15803D}.btn.ok.on{background:#15803D;color:#fff;border-color:#15803D}
+.btn.no{border-color:#FECACA;color:#B91C1C}.btn.no.on{background:#B91C1C;color:#fff;border-color:#B91C1C}
+.seg{display:inline-flex;border:1px solid #D5DCE6;border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;color:#475569}
+.seg button.on{background:#1E2A5A;color:#fff}
+.inp{border:1px solid #D5DCE6;border-radius:7px;padding:6px 9px;font-size:12px;background:#fff;min-width:0}
+.inp:focus{outline:2px solid #BFDBFE;border-color:#3B82F6}
+select.inp{padding:5px 6px}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+@media(max-width:1100px){.form{grid-template-columns:repeat(3,1fr)}}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#64748B;font-weight:600}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;text-transform:none!important;font-size:12px!important;color:#0F172A!important;padding-bottom:7px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ai-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:1000px){.ai-wrap{grid-template-columns:1fr}}
+.ai-box{border:1px solid #DDD6FE;background:linear-gradient(180deg,#FAF7FF,#fff);border-radius:10px;padding:14px}
+.ai-box ul{margin:6px 0 0;padding-left:18px}.ai-box li{margin:4px 0}
+.chat{height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+.msg{max-width:92%;padding:8px 11px;border-radius:10px;font-size:12.5px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:#1E2A5A;color:#fff;border-bottom-right-radius:3px}
+.msg.b{align-self:flex-start;background:#F1F4F9;border-bottom-left-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid #DDD6FE;background:#fff;color:#6D28D9;border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer}
+.chip:hover{background:#F5F3FF}
+.conf{font-size:10.5px;color:#6D28D9;font-weight:600}
+.why{font-size:11px;color:#64748B;white-space:normal;max-width:260px;text-align:left}
+.ed{cursor:text;border-bottom:1px dashed #94A3B8}
+.ed:hover{background:#FFFBEB}
+.audit{max-height:180px;overflow:auto;font-size:11.5px}
+.audit div{padding:4px 0;border-bottom:1px solid #F1F4F9;color:#475569}
+.audit b{color:#1E2A5A}
+.toast{position:fixed;right:18px;bottom:18px;background:#1E2A5A;color:#fff;padding:9px 14px;border-radius:8px;font-size:12.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+.foot{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:6px}
+.dots::after{content:'…';animation:d 1s steps(3) infinite}
+@keyframes d{0%{content:'.'}33%{content:'..'}66%{content:'...'}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+// Shared analytics for the demo Bank Statement Analyser and AI Scorecard.
+const CR_CODES = {
+  BUS: 'Business credit',
+  A: 'Own account transfer (A)',
+  C: 'Non-business credit (C)',
+  E: 'Loan disbursement (E)',
+  G: 'Related party credit (G)',
+  I: 'Returned cheque reversal (I)',
+  P: 'Window dressing (P)',
+};
+const DR_CODES = {
+  OPS: 'Operating payment',
+  LOAN: 'Loan / HP commitment',
+  RP: 'Related party payment',
+  OWN: 'Own account / FD transfer',
+  RTN: 'Outward returned cheque',
+  WD: 'Window dressing reversal',
+  CHG: 'Bank charges',
+};
+const fmt = (n) => (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = (n) => Math.round(n || 0).toLocaleString('en-MY');
+const pct = (n, d = 1) => (n * 100).toFixed(d) + '%';
+const pmt = (P, ratePa, n) => { const r = ratePa / 100 / 12; return r ? (P * r) / (1 - Math.pow(1 + r, -n)) : P / n; };
+const pv = (inst, ratePa, n) => { const r = ratePa / 100 / 12; return r ? (inst * (1 - Math.pow(1 + r, -n))) / r : inst * n; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function loadOverrides() {
+  try { return JSON.parse(localStorage.getItem('bsa-overrides') || '{}'); } catch { return {}; }
+}
+function saveOverrides(o) { try { localStorage.setItem('bsa-overrides', JSON.stringify(o)); } catch {} }
+
+// ov: { [txnId]: { sales: code, credit: 'PENDING'|'CONCUR'|'REJECT' } }
+function effectiveCat(t, ov) {
+  const o = ov && ov[t.id];
+  return o && o.sales && o.credit === 'CONCUR' ? o.sales : t.cat;
+}
+
+function analyse(D, ov, p) {
+  p = Object.assign({ amount: 800000, tenure: 60, rate: 5.5, haircut: 15, stress: false }, p || {});
+  const tx = D.txns.map((t) => Object.assign({}, t, { eff: effectiveCat(t, ov) }));
+  const sum = (a, f) => a.reduce((s, t) => s + f(t), 0);
+  const months = D.months.map((m) => {
+    const rows = tx.filter((t) => t.date.startsWith(m.key));
+    const cr = rows.filter((t) => t.cr > 0), dr = rows.filter((t) => t.dr > 0);
+    const o = { key: m.key, label: m.label, crN: cr.length, crAmt: sum(cr, (t) => t.cr), drN: dr.length, drAmt: sum(dr, (t) => t.dr) };
+    for (const c of Object.keys(CR_CODES)) { const a = cr.filter((t) => t.eff === c); o['cr_' + c] = sum(a, (t) => t.cr); o['crN_' + c] = a.length; }
+    for (const c of Object.keys(DR_CODES)) { const a = dr.filter((t) => t.eff === c); o['dr_' + c] = sum(a, (t) => t.dr); o['drN_' + c] = a.length; }
+    o.net = o.cr_BUS;
+    o.nonBus = o.cr_C + o.cr_E + o.cr_I;
+    o.opex = o.dr_OPS + o.dr_CHG;
+    o.ncf = o.net - o.opex;
+    o.eod = {};
+    for (const b of D.banks) {
+      const days = Object.keys(D.eod[b.id]).filter((d) => d.startsWith(m.key)).sort();
+      const v = days.map((d) => D.eod[b.id][d]);
+      o.eod[b.id] = { low: Math.min(...v), high: Math.max(...v), avg: v.reduce((s, x) => s + x, 0) / v.length, close: v[v.length - 1] };
+    }
+    return o;
+  });
+  const n = months.length;
+  const avg = (k) => months.reduce((s, m) => s + m[k], 0) / n;
+  const total = (k) => months.reduce((s, m) => s + m[k], 0);
+  const income = avg('net');
+  const ncfRaw = avg('ncf');
+  const ncf = ncfRaw * (1 - p.haircut / 100);
+  const commit = avg('dr_LOAN');
+  const rp = avg('dr_RP');
+  const inst = pmt(p.amount, p.rate, p.tenure);
+  const service = commit + inst + (p.stress ? rp : 0);
+  const bankAvgEod = {};
+  for (const b of D.banks) { const v = Object.values(D.eod[b.id]); bankAvgEod[b.id] = v.reduce((s, x) => s + x, 0) / v.length; }
+  const combinedEod = Object.values(bankAvgEod).reduce((s, x) => s + x, 0);
+  const lowestEod = Math.min(...months.map((m) => D.banks.reduce((s, b) => s + m.eod[b.id].low, 0)));
+
+  // customer concentration (business credits only)
+  const byParty = {};
+  for (const t of tx) if (t.cr > 0 && t.eff === 'BUS') byParty[t.party] = (byParty[t.party] || 0) + t.cr;
+  const busTotal = total('net');
+  const customers = Object.entries(byParty).map(([party, amt]) => ({ party, amt, share: amt / busTotal })).sort((a, b) => b.amt - a.amt);
+
+  // trend: last 3 vs first 3 months
+  const h1 = months.slice(0, 3).reduce((s, m) => s + m.net, 0), h2 = months.slice(3).reduce((s, m) => s + m.net, 0);
+  const trend = h2 / h1 - 1;
+  const crVol = Math.sqrt(months.reduce((s, m) => s + Math.pow(m.net - income, 2), 0) / n) / income;
+
+  const flags = {
+    returned: tx.filter((t) => t.eff === 'RTN'),
+    window: tx.filter((t) => t.eff === 'P'),
+    related: tx.filter((t) => t.eff === 'RP' || t.eff === 'G'),
+  };
+  return {
+    p, tx, months, n, income, ncfRaw, ncf, commit, rp, inst, service,
+    dsr: service / ncf, dscr: ncf / service, bankAvgEod, combinedEod, lowestEod,
+    customers, busTotal, trend, crVol, flags,
+    annual: (k) => avg(k) * 12, avg, total,
+  };
+}
+
+// ---------- small SVG chart helpers ----------
+function barChart(series, labels, opts) {
+  opts = opts || {};
+  const W = opts.w || 640, H = opts.h || 220, pad = { l: 56, r: 10, t: 14, b: 26 };
+  const max = Math.max(...series.flatMap((s) => s.values)) * 1.1;
+  const gw = (W - pad.l - pad.r) / labels.length, bw = Math.min(22, (gw - 12) / series.length);
+  const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i, yy = y(v);
+    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${yy}" y2="${yy}" stroke="#E5E9F0"/><text x="${pad.l - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#6B7280">${(v / 1000).toFixed(0)}k</text>`;
+  }
+  labels.forEach((lb, i) => {
+    const x0 = pad.l + gw * i + (gw - bw * series.length - 2 * (series.length - 1)) / 2;
+    series.forEach((s, j) => {
+      const v = s.values[i], yy = y(v);
+      g += `<rect x="${x0 + j * (bw + 2)}" y="${yy}" width="${bw}" height="${H - pad.b - yy}" rx="3" fill="${s.color}"><title>${s.name} ${lb}: RM ${fmt(v)}</title></rect>`;
+    });
+    g += `<text x="${pad.l + gw * i + gw / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#6B7280">${lb}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;
+}
+function lineChart(lines, opts) {
+  opts = opts || {};
+  const W = opts.w || 640, H = opts.h || 220, pad = { l: 56, r: 10, t: 14, b: 26 };
+  const n = lines[0].values.length;
+  const all = lines.flatMap((l) => l.values);
+  const max = Math.max(...all) * 1.08, min = Math.min(0, Math.min(...all));
+  const x = (i) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
+  const y = (v) => H - pad.b - ((v - min) / (max - min)) * (H - pad.t - pad.b);
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = min + ((max - min) / 4) * i, yy = y(v);
+    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${yy}" y2="${yy}" stroke="#E5E9F0"/><text x="${pad.l - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#6B7280">${(v / 1000).toFixed(0)}k</text>`;
+  }
+  (opts.ticks || []).forEach((t) => { g += `<text x="${x(t.i)}" y="${H - 8}" font-size="10" fill="#6B7280">${t.label}</text>`; });
+  if (opts.ref) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(opts.ref.v)}" y2="${y(opts.ref.v)}" stroke="#E42313" stroke-dasharray="4 3"/><text x="${W - pad.r}" y="${y(opts.ref.v) - 4}" text-anchor="end" font-size="10" fill="#E42313">${opts.ref.label}</text>`;
+  for (const l of lines) g += `<polyline fill="none" stroke="${l.color}" stroke-width="1.8" points="${l.values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;
+}
+
+const D = {"generated":"2026-12-13","company":{"name":"Nusantara Organic Foods Sdn Bhd","brn":"201901031904 (1341234-M)","address":["Lot 12, Jalan Balakong Jaya 3","Kawasan Perindustrian Balakong","43300 Seri Kembangan, Selangor"],"msic":"46310 · Wholesale of food, beverages & agricultural goods","incorporated":"2019-03-14","appRef":"APP-2026-APP01","rm":"RM Cheah","director":"Siti Binti Kassim"},"banks":[{"id":"RHB","name":"RHB Bank Berhad","product":"RHB Business Current Account","acct":"2-14012-0058773-3","opening":112450.2,"closing":207157.75},{"id":"MBI","name":"Maybank Islamic Berhad","product":"Business Current Account-i","acct":"5621-9930-4418","opening":41250.55,"closing":156235.41}],"months":[{"key":"2025-02","label":"FEB-25","name":"February","days":28},{"key":"2025-03","label":"MAR-25","name":"March","days":31},{"key":"2025-04","label":"APR-25","name":"April","days":30},{"key":"2025-05","label":"MAY-25","name":"May","days":31},{"key":"2025-06","label":"JUN-25","name":"June","days":30},{"key":"2025-07","label":"JUL-25","name":"July","days":31}],"txns":[{"id":"T0033","bank":"MBI","date":"2025-02-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5431.75,"dr":0,"ref":"450014","bal":46682.3},{"id":"T0030","bank":"MBI","date":"2025-02-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":18398.76,"dr":0,"ref":"663424","bal":65081.06},{"id":"T0034","bank":"MBI","date":"2025-02-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6587.97,"dr":0,"ref":"456287","bal":71669.03},{"id":"T0037","bank":"MBI","date":"2025-02-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":12900.53,"dr":0,"ref":"905584","bal":84569.56},{"id":"T0039","bank":"MBI","date":"2025-02-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2244.87,"ref":"176949","bal":82324.69},{"id":"T0040","bank":"MBI","date":"2025-02-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":17129.43,"ref":"251760","bal":65195.26},{"id":"T0032","bank":"MBI","date":"2025-02-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":9522.06,"dr":0,"ref":"994763","bal":74717.32},{"id":"T0035","bank":"MBI","date":"2025-02-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5099.59,"dr":0,"ref":"650582","bal":79816.91},{"id":"T0038","bank":"MBI","date":"2025-02-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":5107.61,"dr":0,"ref":"451593","bal":84924.52},{"id":"T0041","bank":"MBI","date":"2025-02-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":1763.21,"ref":"185010","bal":83161.31},{"id":"T0042","bank":"MBI","date":"2025-02-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":3351.13,"ref":"671615","bal":79810.18},{"id":"T0031","bank":"MBI","date":"2025-02-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":18139.22,"dr":0,"ref":"668787","bal":97949.4},{"id":"T0036","bank":"MBI","date":"2025-02-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6299.88,"dr":0,"ref":"845491","bal":104249.28},{"id":"T0043","bank":"MBI","date":"2025-02-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"886700","bal":64249.28},{"id":"T0044","bank":"MBI","date":"2025-02-28","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":55.79,"dr":0,"ref":"572172","bal":64305.07},{"id":"T0078","bank":"MBI","date":"2025-03-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6505.52,"dr":0,"ref":"908470","bal":70810.59},{"id":"T0075","bank":"MBI","date":"2025-03-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":16104.47,"dr":0,"ref":"833626","bal":86915.06},{"id":"T0079","bank":"MBI","date":"2025-03-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6234.52,"dr":0,"ref":"785873","bal":93149.58},{"id":"T0082","bank":"MBI","date":"2025-03-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":11022.06,"dr":0,"ref":"934742","bal":104171.64},{"id":"T0084","bank":"MBI","date":"2025-03-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2953.5,"ref":"256970","bal":101218.14},{"id":"T0085","bank":"MBI","date":"2025-03-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":14880.51,"ref":"817050","bal":86337.63},{"id":"T0077","bank":"MBI","date":"2025-03-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":9655.54,"dr":0,"ref":"391655","bal":95993.17},{"id":"T0080","bank":"MBI","date":"2025-03-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6859.86,"dr":0,"ref":"354418","bal":102853.03},{"id":"T0083","bank":"MBI","date":"2025-03-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":6911.62,"dr":0,"ref":"551353","bal":109764.65},{"id":"T0086","bank":"MBI","date":"2025-03-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":2118.93,"ref":"305049","bal":107645.72},{"id":"T0087","bank":"MBI","date":"2025-03-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":3507.96,"ref":"283624","bal":104137.76},{"id":"T0076","bank":"MBI","date":"2025-03-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":17056.63,"dr":0,"ref":"891057","bal":121194.39},{"id":"T0081","bank":"MBI","date":"2025-03-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5002.97,"dr":0,"ref":"935878","bal":126197.36},{"id":"T0088","bank":"MBI","date":"2025-03-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"478324","bal":86197.36},{"id":"T0089","bank":"MBI","date":"2025-03-31","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":58.66,"dr":0,"ref":"762100","bal":86256.02},{"id":"T0125","bank":"MBI","date":"2025-04-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6755.48,"dr":0,"ref":"540225","bal":93011.5},{"id":"T0122","bank":"MBI","date":"2025-04-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":14997.69,"dr":0,"ref":"521975","bal":108009.19},{"id":"T0126","bank":"MBI","date":"2025-04-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5579.12,"dr":0,"ref":"909037","bal":113588.31},{"id":"T0129","bank":"MBI","date":"2025-04-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":9424.3,"dr":0,"ref":"244580","bal":123012.61},{"id":"T0131","bank":"MBI","date":"2025-04-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2763.73,"ref":"632750","bal":120248.88},{"id":"T0132","bank":"MBI","date":"2025-04-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":18194.04,"ref":"596784","bal":102054.84},{"id":"T0124","bank":"MBI","date":"2025-04-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":10370.84,"dr":0,"ref":"362616","bal":112425.68},{"id":"T0127","bank":"MBI","date":"2025-04-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6205.41,"dr":0,"ref":"383207","bal":118631.09},{"id":"T0130","bank":"MBI","date":"2025-04-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":6015.64,"dr":0,"ref":"215946","bal":124646.73},{"id":"T0133","bank":"MBI","date":"2025-04-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":2168.96,"ref":"228100","bal":122477.77},{"id":"T0134","bank":"MBI","date":"2025-04-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":2828,"ref":"450900","bal":119649.77},{"id":"T0123","bank":"MBI","date":"2025-04-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":16980.48,"dr":0,"ref":"633003","bal":136630.25},{"id":"T0128","bank":"MBI","date":"2025-04-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5676.91,"dr":0,"ref":"683032","bal":142307.16},{"id":"T0135","bank":"MBI","date":"2025-04-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"850130","bal":102307.16},{"id":"T0136","bank":"MBI","date":"2025-04-30","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":47.52,"dr":0,"ref":"786061","bal":102354.68},{"id":"T0171","bank":"MBI","date":"2025-05-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6977.29,"dr":0,"ref":"421379","bal":109331.97},{"id":"T0168","bank":"MBI","date":"2025-05-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":15455.06,"dr":0,"ref":"717292","bal":124787.03},{"id":"T0172","bank":"MBI","date":"2025-05-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5604.79,"dr":0,"ref":"414867","bal":130391.82},{"id":"T0175","bank":"MBI","date":"2025-05-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":9433.24,"dr":0,"ref":"429977","bal":139825.06},{"id":"T0177","bank":"MBI","date":"2025-05-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2661.83,"ref":"569512","bal":137163.23},{"id":"T0178","bank":"MBI","date":"2025-05-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":16612.14,"ref":"650696","bal":120551.09},{"id":"T0170","bank":"MBI","date":"2025-05-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":9591.72,"dr":0,"ref":"632538","bal":130142.81},{"id":"T0173","bank":"MBI","date":"2025-05-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5291.8,"dr":0,"ref":"343547","bal":135434.61},{"id":"T0176","bank":"MBI","date":"2025-05-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":5026.54,"dr":0,"ref":"813439","bal":140461.15},{"id":"T0179","bank":"MBI","date":"2025-05-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":1506.33,"ref":"676269","bal":138954.82},{"id":"T0180","bank":"MBI","date":"2025-05-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":3537.88,"ref":"753312","bal":135416.94},{"id":"T0169","bank":"MBI","date":"2025-05-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":14957.43,"dr":0,"ref":"661457","bal":150374.37},{"id":"T0174","bank":"MBI","date":"2025-05-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6880.48,"dr":0,"ref":"835796","bal":157254.85},{"id":"T0181","bank":"MBI","date":"2025-05-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"531538","bal":117254.85},{"id":"T0182","bank":"MBI","date":"2025-05-31","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":26.6,"dr":0,"ref":"913484","bal":117281.45},{"id":"T0216","bank":"MBI","date":"2025-06-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6636.48,"dr":0,"ref":"487173","bal":123917.93},{"id":"T0213","bank":"MBI","date":"2025-06-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":18332.2,"dr":0,"ref":"741875","bal":142250.13},{"id":"T0217","bank":"MBI","date":"2025-06-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6926.53,"dr":0,"ref":"251214","bal":149176.66},{"id":"T0220","bank":"MBI","date":"2025-06-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":9862.62,"dr":0,"ref":"856362","bal":159039.28},{"id":"T0222","bank":"MBI","date":"2025-06-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2631.37,"ref":"533476","bal":156407.91},{"id":"T0223","bank":"MBI","date":"2025-06-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":18526.36,"ref":"623736","bal":137881.55},{"id":"T0215","bank":"MBI","date":"2025-06-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":10450.32,"dr":0,"ref":"359489","bal":148331.87},{"id":"T0218","bank":"MBI","date":"2025-06-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6583.72,"dr":0,"ref":"288113","bal":154915.59},{"id":"T0221","bank":"MBI","date":"2025-06-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":5389.76,"dr":0,"ref":"597611","bal":160305.35},{"id":"T0224","bank":"MBI","date":"2025-06-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":1772.26,"ref":"985917","bal":158533.09},{"id":"T0225","bank":"MBI","date":"2025-06-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":3215.74,"ref":"791005","bal":155317.35},{"id":"T0214","bank":"MBI","date":"2025-06-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":14327.7,"dr":0,"ref":"161139","bal":169645.05},{"id":"T0219","bank":"MBI","date":"2025-06-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6796.05,"dr":0,"ref":"550775","bal":176441.1},{"id":"T0226","bank":"MBI","date":"2025-06-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"574404","bal":136441.1},{"id":"T0227","bank":"MBI","date":"2025-06-30","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":43.98,"dr":0,"ref":"810717","bal":136485.08},{"id":"T0262","bank":"MBI","date":"2025-07-04","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6219.28,"dr":0,"ref":"210920","bal":142704.36},{"id":"T0259","bank":"MBI","date":"2025-07-09","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":17107.57,"dr":0,"ref":"424329","bal":159811.93},{"id":"T0263","bank":"MBI","date":"2025-07-11","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":5270.67,"dr":0,"ref":"827798","bal":165082.6},{"id":"T0266","bank":"MBI","date":"2025-07-11","desc":"IBG CR MYDIN MOHAMED HOLDINGS BHD","party":"Mydin Mohamed Holdings Bhd","cat":"BUS","cr":12679.43,"dr":0,"ref":"344416","bal":177762.03},{"id":"T0268","bank":"MBI","date":"2025-07-12","desc":"IBG DR GDEX EXPRESS COURIER","party":"GDEX","cat":"OPS","cr":0,"dr":2379.66,"ref":"271003","bal":175382.37},{"id":"T0269","bank":"MBI","date":"2025-07-14","desc":"IBG DR SUNGAI ORGANIC FARM SUPPLY","party":"Sungai Organic Farm Supply","cat":"OPS","cr":0,"dr":17425.56,"ref":"726460","bal":157956.81},{"id":"T0261","bank":"MBI","date":"2025-07-16","desc":"LAZADA EPAYMENT PAYOUT","party":"Lazada E-Payment","cat":"BUS","cr":8563.58,"dr":0,"ref":"186744","bal":166520.39},{"id":"T0264","bank":"MBI","date":"2025-07-18","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6583.78,"dr":0,"ref":"723745","bal":173104.17},{"id":"T0267","bank":"MBI","date":"2025-07-19","desc":"IBG CR VILLAGE GROCER SDN BHD","party":"Village Grocer Sdn Bhd","cat":"BUS","cr":5472.95,"dr":0,"ref":"722051","bal":178577.12},{"id":"T0270","bank":"MBI","date":"2025-07-20","desc":"SHOPEE ADS TOP-UP","party":"Shopee Mobile Malaysia","cat":"OPS","cr":0,"dr":2037.89,"ref":"327101","bal":176539.23},{"id":"T0271","bank":"MBI","date":"2025-07-21","desc":"IBG DR PACKWELL LABEL PRINTING","party":"Packwell Label Printing","cat":"OPS","cr":0,"dr":3436.2,"ref":"611690","bal":173103.03},{"id":"T0260","bank":"MBI","date":"2025-07-23","desc":"SHOPEE MOBILE MALAYSIA PAYOUT","party":"Shopee Mobile Malaysia","cat":"BUS","cr":17017.4,"dr":0,"ref":"235554","bal":190120.43},{"id":"T0265","bank":"MBI","date":"2025-07-25","desc":"DUITNOW QR SETTLEMENT","party":"DuitNow QR (retail)","cat":"BUS","cr":6086.54,"dr":0,"ref":"970835","bal":196206.97},{"id":"T0272","bank":"MBI","date":"2025-07-26","desc":"IBG TRF TO RHB 2-14012-0058773-3 (OWN A/C)","party":"Own account (RHB)","cat":"OWN","cr":0,"dr":40000,"ref":"717842","bal":156206.97},{"id":"T0273","bank":"MBI","date":"2025-07-31","desc":"HIBAH CREDIT","party":"Maybank Islamic","cat":"C","cr":28.44,"dr":0,"ref":"991471","bal":156235.41},{"id":"T0001","bank":"RHB","date":"2025-02-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"895148","bal":101450.2},{"id":"T0002","bank":"RHB","date":"2025-02-03","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9014","party":"Petronas Dagangan Bhd","cat":"BUS","cr":80607.48,"dr":0,"ref":"983228","bal":182057.68},{"id":"T0003","bank":"RHB","date":"2025-02-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"344471","bal":169857.68},{"id":"T0026","bank":"RHB","date":"2025-02-06","desc":"IBG DR AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":15801.07,"ref":"672170","bal":154056.61},{"id":"T0004","bank":"RHB","date":"2025-02-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"204547","bal":149423.61},{"id":"T0005","bank":"RHB","date":"2025-02-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2358.81,"dr":0,"ref":"942491","bal":151782.42},{"id":"T0009","bank":"RHB","date":"2025-02-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO44631","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":13583.37,"dr":0,"ref":"686355","bal":165365.79},{"id":"T0011","bank":"RHB","date":"2025-02-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":74496.22,"ref":"442619","bal":90869.57},{"id":"T0010","bank":"RHB","date":"2025-02-11","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":54076.59,"dr":0,"ref":"919540","bal":144946.16},{"id":"T0012","bank":"RHB","date":"2025-02-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":9748.28,"ref":"679291","bal":135197.88},{"id":"T0013","bank":"RHB","date":"2025-02-13","desc":"IBG CR AEON CO (M) BHD PO-705272","party":"AEON Co (M) Bhd","cat":"BUS","cr":22723.14,"dr":0,"ref":"258200","bal":157921.02},{"id":"T0006","bank":"RHB","date":"2025-02-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2823.58,"dr":0,"ref":"884322","bal":160744.6},{"id":"T0014","bank":"RHB","date":"2025-02-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":4011.75,"ref":"136857","bal":156732.85},{"id":"T0015","bank":"RHB","date":"2025-02-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":361.16,"ref":"800382","bal":156371.69},{"id":"T0016","bank":"RHB","date":"2025-02-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"980240","bal":156073.69},{"id":"T0017","bank":"RHB","date":"2025-02-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6485.6,"ref":"580216","bal":149588.09},{"id":"T0018","bank":"RHB","date":"2025-02-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":881.92,"ref":"734513","bal":148706.17},{"id":"T0019","bank":"RHB","date":"2025-02-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"603185","bal":142206.17},{"id":"T0020","bank":"RHB","date":"2025-02-15","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-02","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":36047.61,"dr":0,"ref":"640594","bal":178253.78},{"id":"T0021","bank":"RHB","date":"2025-02-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":39969.12,"ref":"126095","bal":138284.66},{"id":"T0022","bank":"RHB","date":"2025-02-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":10196.45,"dr":0,"ref":"586882","bal":148481.11},{"id":"T0023","bank":"RHB","date":"2025-02-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":4542.13,"ref":"601374","bal":143938.98},{"id":"T0007","bank":"RHB","date":"2025-02-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":3142.15,"dr":0,"ref":"943908","bal":147081.13},{"id":"T0024","bank":"RHB","date":"2025-02-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO56964","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":12032.39,"dr":0,"ref":"837147","bal":159113.52},{"id":"T0025","bank":"RHB","date":"2025-02-25","desc":"IBG DR PAYROLL BATCH 25-02","party":"Staff payroll","cat":"OPS","cr":0,"dr":44543.39,"ref":"829085","bal":114570.13},{"id":"T0028","bank":"RHB","date":"2025-02-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"733134","bal":154570.13},{"id":"T0008","bank":"RHB","date":"2025-02-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2709.53,"dr":0,"ref":"171992","bal":157279.66},{"id":"T0027","bank":"RHB","date":"2025-02-28","desc":"FUND TRF TO SITI KASSIM HOLDINGS SDN BHD","party":"Siti Kassim Holdings Sdn Bhd","cat":"RP","cr":0,"dr":20000,"ref":"564275","bal":137279.66},{"id":"T0029","bank":"RHB","date":"2025-02-28","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":40.2,"ref":"323597","bal":137239.46},{"id":"T0045","bank":"RHB","date":"2025-03-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"728622","bal":126239.46},{"id":"T0046","bank":"RHB","date":"2025-03-05","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9015","party":"Petronas Dagangan Bhd","cat":"BUS","cr":83301.59,"dr":0,"ref":"362929","bal":209541.05},{"id":"T0047","bank":"RHB","date":"2025-03-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"632907","bal":197341.05},{"id":"T0071","bank":"RHB","date":"2025-03-05","desc":"IBG CR SITI BINTI KASSIM - DIRECTOR ADVANCE","party":"Siti Binti Kassim (Director)","cat":"G","cr":50000,"dr":0,"ref":"766907","bal":247341.05},{"id":"T0070","bank":"RHB","date":"2025-03-06","desc":"IBG DR AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":18380.34,"ref":"420045","bal":228960.71},{"id":"T0048","bank":"RHB","date":"2025-03-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"263028","bal":224327.71},{"id":"T0049","bank":"RHB","date":"2025-03-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2702.26,"dr":0,"ref":"757557","bal":227029.97},{"id":"T0053","bank":"RHB","date":"2025-03-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO42699","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":11758.88,"dr":0,"ref":"157417","bal":238788.85},{"id":"T0054","bank":"RHB","date":"2025-03-10","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":48136.76,"dr":0,"ref":"882478","bal":286925.61},{"id":"T0055","bank":"RHB","date":"2025-03-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":73774.2,"ref":"126889","bal":213151.41},{"id":"T0056","bank":"RHB","date":"2025-03-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":10688.72,"ref":"556369","bal":202462.69},{"id":"T0057","bank":"RHB","date":"2025-03-13","desc":"IBG CR AEON CO (M) BHD PO-717222","party":"AEON Co (M) Bhd","cat":"BUS","cr":21004.62,"dr":0,"ref":"116204","bal":223467.31},{"id":"T0050","bank":"RHB","date":"2025-03-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2957.88,"dr":0,"ref":"538268","bal":226425.19},{"id":"T0058","bank":"RHB","date":"2025-03-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":3699.98,"ref":"202554","bal":222725.21},{"id":"T0059","bank":"RHB","date":"2025-03-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":395.5,"ref":"488055","bal":222329.71},{"id":"T0060","bank":"RHB","date":"2025-03-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"251319","bal":222031.71},{"id":"T0061","bank":"RHB","date":"2025-03-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6590.58,"ref":"194560","bal":215441.13},{"id":"T0062","bank":"RHB","date":"2025-03-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":917.25,"ref":"438266","bal":214523.88},{"id":"T0063","bank":"RHB","date":"2025-03-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"766497","bal":208023.88},{"id":"T0064","bank":"RHB","date":"2025-03-17","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-03","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":35161.44,"dr":0,"ref":"450229","bal":243185.32},{"id":"T0065","bank":"RHB","date":"2025-03-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":40352.88,"ref":"174396","bal":202832.44},{"id":"T0066","bank":"RHB","date":"2025-03-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":14430.33,"dr":0,"ref":"576445","bal":217262.77},{"id":"T0067","bank":"RHB","date":"2025-03-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":5277.94,"ref":"792051","bal":211984.83},{"id":"T0051","bank":"RHB","date":"2025-03-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2259.15,"dr":0,"ref":"573580","bal":214243.98},{"id":"T0068","bank":"RHB","date":"2025-03-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO57038","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":13301,"dr":0,"ref":"988926","bal":227544.98},{"id":"T0069","bank":"RHB","date":"2025-03-25","desc":"IBG DR PAYROLL BATCH 25-03","party":"Staff payroll","cat":"OPS","cr":0,"dr":44140.35,"ref":"728335","bal":183404.63},{"id":"T0072","bank":"RHB","date":"2025-03-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"618788","bal":223404.63},{"id":"T0073","bank":"RHB","date":"2025-03-27","desc":"FD PLACEMENT - RHB FIXED DEPOSIT","party":"Own fixed deposit","cat":"OWN","cr":0,"dr":50000,"ref":"706542","bal":173404.63},{"id":"T0052","bank":"RHB","date":"2025-03-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":1998.43,"dr":0,"ref":"577647","bal":175403.06},{"id":"T0074","bank":"RHB","date":"2025-03-31","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":39,"ref":"853255","bal":175364.06},{"id":"T0090","bank":"RHB","date":"2025-04-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"325206","bal":164364.06},{"id":"T0091","bank":"RHB","date":"2025-04-03","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9016","party":"Petronas Dagangan Bhd","cat":"BUS","cr":89626.46,"dr":0,"ref":"986373","bal":253990.52},{"id":"T0092","bank":"RHB","date":"2025-04-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"531570","bal":241790.52},{"id":"T0093","bank":"RHB","date":"2025-04-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"892315","bal":237157.52},{"id":"T0094","bank":"RHB","date":"2025-04-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2662.63,"dr":0,"ref":"967048","bal":239820.15},{"id":"T0098","bank":"RHB","date":"2025-04-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO43089","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":13495.52,"dr":0,"ref":"430055","bal":253315.67},{"id":"T0099","bank":"RHB","date":"2025-04-10","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":49031.91,"dr":0,"ref":"519189","bal":302347.58},{"id":"T0100","bank":"RHB","date":"2025-04-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":73916.58,"ref":"217910","bal":228431},{"id":"T0101","bank":"RHB","date":"2025-04-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":10324.97,"ref":"757495","bal":218106.03},{"id":"T0102","bank":"RHB","date":"2025-04-13","desc":"IBG CR AEON CO (M) BHD PO-707600","party":"AEON Co (M) Bhd","cat":"BUS","cr":21284.38,"dr":0,"ref":"288959","bal":239390.41},{"id":"T0095","bank":"RHB","date":"2025-04-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2308.7,"dr":0,"ref":"397539","bal":241699.11},{"id":"T0103","bank":"RHB","date":"2025-04-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":4369.46,"ref":"361168","bal":237329.65},{"id":"T0104","bank":"RHB","date":"2025-04-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":354.66,"ref":"815001","bal":236974.99},{"id":"T0105","bank":"RHB","date":"2025-04-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"503785","bal":236676.99},{"id":"T0115","bank":"RHB","date":"2025-04-14","desc":"CHQ 000452 AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"RTN","cr":0,"dr":18400,"ref":"887597","bal":218276.99},{"id":"T0106","bank":"RHB","date":"2025-04-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6583.05,"ref":"378653","bal":211693.94},{"id":"T0107","bank":"RHB","date":"2025-04-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":914.4,"ref":"444245","bal":210779.54},{"id":"T0108","bank":"RHB","date":"2025-04-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"601260","bal":204279.54},{"id":"T0109","bank":"RHB","date":"2025-04-16","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-04","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":34731.86,"dr":0,"ref":"735821","bal":239011.4},{"id":"T0116","bank":"RHB","date":"2025-04-16","desc":"RETURNED CHQ 000452 - REFER TO DRAWER","party":"Agro Ladang Supplies","cat":"I","cr":18400,"dr":0,"ref":"112272","bal":257411.4},{"id":"T0117","bank":"RHB","date":"2025-04-16","desc":"RETURNED CHEQUE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":10,"ref":"104543","bal":257401.4},{"id":"T0110","bank":"RHB","date":"2025-04-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":43289.76,"ref":"377899","bal":214111.64},{"id":"T0111","bank":"RHB","date":"2025-04-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":11688.64,"dr":0,"ref":"845262","bal":225800.28},{"id":"T0112","bank":"RHB","date":"2025-04-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":5268.41,"ref":"935267","bal":220531.87},{"id":"T0096","bank":"RHB","date":"2025-04-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":1940.4,"dr":0,"ref":"787700","bal":222472.27},{"id":"T0113","bank":"RHB","date":"2025-04-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO52014","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":11436.85,"dr":0,"ref":"497325","bal":233909.12},{"id":"T0118","bank":"RHB","date":"2025-04-22","desc":"IBG DR AGRO LADANG SUPPLIES - REPLACEMENT PMT","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":18400,"ref":"100736","bal":215509.12},{"id":"T0114","bank":"RHB","date":"2025-04-25","desc":"IBG DR PAYROLL BATCH 25-04","party":"Staff payroll","cat":"OPS","cr":0,"dr":44354.15,"ref":"930093","bal":171154.97},{"id":"T0120","bank":"RHB","date":"2025-04-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"377944","bal":211154.97},{"id":"T0097","bank":"RHB","date":"2025-04-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2997.54,"dr":0,"ref":"265716","bal":214152.51},{"id":"T0119","bank":"RHB","date":"2025-04-28","desc":"FUND TRF TO SITI KASSIM HOLDINGS SDN BHD","party":"Siti Kassim Holdings Sdn Bhd","cat":"RP","cr":0,"dr":8000,"ref":"965628","bal":206152.51},{"id":"T0121","bank":"RHB","date":"2025-04-30","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":33.59,"ref":"612660","bal":206118.92},{"id":"T0137","bank":"RHB","date":"2025-05-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"791010","bal":195118.92},{"id":"T0138","bank":"RHB","date":"2025-05-04","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9017","party":"Petronas Dagangan Bhd","cat":"BUS","cr":89251,"dr":0,"ref":"909617","bal":284369.92},{"id":"T0139","bank":"RHB","date":"2025-05-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"844799","bal":272169.92},{"id":"T0162","bank":"RHB","date":"2025-05-06","desc":"IBG DR AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":16253.94,"ref":"688884","bal":255915.98},{"id":"T0140","bank":"RHB","date":"2025-05-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"185860","bal":251282.98},{"id":"T0141","bank":"RHB","date":"2025-05-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2561.57,"dr":0,"ref":"566401","bal":253844.55},{"id":"T0145","bank":"RHB","date":"2025-05-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO44306","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":13266.66,"dr":0,"ref":"440103","bal":267111.21},{"id":"T0147","bank":"RHB","date":"2025-05-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":79866.95,"ref":"773703","bal":187244.26},{"id":"T0146","bank":"RHB","date":"2025-05-11","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":53461.46,"dr":0,"ref":"461026","bal":240705.72},{"id":"T0148","bank":"RHB","date":"2025-05-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":10308.6,"ref":"497405","bal":230397.12},{"id":"T0149","bank":"RHB","date":"2025-05-13","desc":"IBG CR AEON CO (M) BHD PO-757957","party":"AEON Co (M) Bhd","cat":"BUS","cr":19546.63,"dr":0,"ref":"319280","bal":249943.75},{"id":"T0142","bank":"RHB","date":"2025-05-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":3022.67,"dr":0,"ref":"295132","bal":252966.42},{"id":"T0150","bank":"RHB","date":"2025-05-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":3909.89,"ref":"997417","bal":249056.53},{"id":"T0151","bank":"RHB","date":"2025-05-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":374.62,"ref":"210899","bal":248681.91},{"id":"T0152","bank":"RHB","date":"2025-05-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"911226","bal":248383.91},{"id":"T0153","bank":"RHB","date":"2025-05-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6637.44,"ref":"805353","bal":241746.47},{"id":"T0154","bank":"RHB","date":"2025-05-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":927.44,"ref":"901702","bal":240819.03},{"id":"T0155","bank":"RHB","date":"2025-05-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"748554","bal":234319.03},{"id":"T0156","bank":"RHB","date":"2025-05-16","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-05","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":33536.38,"dr":0,"ref":"435733","bal":267855.41},{"id":"T0157","bank":"RHB","date":"2025-05-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":42432.76,"ref":"212987","bal":225422.65},{"id":"T0163","bank":"RHB","date":"2025-05-19","desc":"REFUND - TNB SECURITY DEPOSIT","party":"TNB","cat":"C","cr":1200,"dr":0,"ref":"696040","bal":226622.65},{"id":"T0158","bank":"RHB","date":"2025-05-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":12497.86,"dr":0,"ref":"182179","bal":239120.51},{"id":"T0159","bank":"RHB","date":"2025-05-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":4678.34,"ref":"809917","bal":234442.17},{"id":"T0143","bank":"RHB","date":"2025-05-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2002.11,"dr":0,"ref":"189734","bal":236444.28},{"id":"T0160","bank":"RHB","date":"2025-05-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO56669","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":14087.38,"dr":0,"ref":"611766","bal":250531.66},{"id":"T0161","bank":"RHB","date":"2025-05-25","desc":"IBG DR PAYROLL BATCH 25-05","party":"Staff payroll","cat":"OPS","cr":0,"dr":42564.68,"ref":"426714","bal":207966.98},{"id":"T0165","bank":"RHB","date":"2025-05-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"373425","bal":247966.98},{"id":"T0166","bank":"RHB","date":"2025-05-27","desc":"FD PLACEMENT - RHB FIXED DEPOSIT","party":"Own fixed deposit","cat":"OWN","cr":0,"dr":50000,"ref":"433917","bal":197966.98},{"id":"T0144","bank":"RHB","date":"2025-05-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2648.53,"dr":0,"ref":"811934","bal":200615.51},{"id":"T0164","bank":"RHB","date":"2025-05-28","desc":"FUND TRF TO SITI KASSIM HOLDINGS SDN BHD","party":"Siti Kassim Holdings Sdn Bhd","cat":"RP","cr":0,"dr":8000,"ref":"171707","bal":192615.51},{"id":"T0167","bank":"RHB","date":"2025-05-31","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":44.52,"ref":"328766","bal":192570.99},{"id":"T0183","bank":"RHB","date":"2025-06-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"872120","bal":181570.99},{"id":"T0184","bank":"RHB","date":"2025-06-04","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9018","party":"Petronas Dagangan Bhd","cat":"BUS","cr":83481.45,"dr":0,"ref":"103758","bal":265052.44},{"id":"T0185","bank":"RHB","date":"2025-06-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"672803","bal":252852.44},{"id":"T0208","bank":"RHB","date":"2025-06-06","desc":"IBG DR AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":16034.02,"ref":"543307","bal":236818.42},{"id":"T0186","bank":"RHB","date":"2025-06-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"537033","bal":232185.42},{"id":"T0187","bank":"RHB","date":"2025-06-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":1860.09,"dr":0,"ref":"582989","bal":234045.51},{"id":"T0191","bank":"RHB","date":"2025-06-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO49695","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":11006.83,"dr":0,"ref":"532012","bal":245052.34},{"id":"T0193","bank":"RHB","date":"2025-06-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":79542.28,"ref":"863542","bal":165510.06},{"id":"T0192","bank":"RHB","date":"2025-06-11","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":55002.11,"dr":0,"ref":"649253","bal":220512.17},{"id":"T0194","bank":"RHB","date":"2025-06-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":10958.43,"ref":"680736","bal":209553.74},{"id":"T0195","bank":"RHB","date":"2025-06-13","desc":"IBG CR AEON CO (M) BHD PO-756851","party":"AEON Co (M) Bhd","cat":"BUS","cr":22760.18,"dr":0,"ref":"293426","bal":232313.92},{"id":"T0188","bank":"RHB","date":"2025-06-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2426.56,"dr":0,"ref":"865432","bal":234740.48},{"id":"T0196","bank":"RHB","date":"2025-06-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":3380.48,"ref":"737751","bal":231360},{"id":"T0197","bank":"RHB","date":"2025-06-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":430.83,"ref":"478080","bal":230929.17},{"id":"T0198","bank":"RHB","date":"2025-06-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"893805","bal":230631.17},{"id":"T0199","bank":"RHB","date":"2025-06-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6740.17,"ref":"417598","bal":223891},{"id":"T0200","bank":"RHB","date":"2025-06-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":905.21,"ref":"997141","bal":222985.79},{"id":"T0201","bank":"RHB","date":"2025-06-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"931333","bal":216485.79},{"id":"T0202","bank":"RHB","date":"2025-06-17","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-06","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":40929.99,"dr":0,"ref":"836617","bal":257415.78},{"id":"T0203","bank":"RHB","date":"2025-06-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":41830.47,"ref":"682363","bal":215585.31},{"id":"T0204","bank":"RHB","date":"2025-06-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":11269.86,"dr":0,"ref":"185821","bal":226855.17},{"id":"T0205","bank":"RHB","date":"2025-06-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":4490.73,"ref":"929414","bal":222364.44},{"id":"T0189","bank":"RHB","date":"2025-06-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2858.34,"dr":0,"ref":"925144","bal":225222.78},{"id":"T0206","bank":"RHB","date":"2025-06-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO56945","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":11481.47,"dr":0,"ref":"601177","bal":236704.25},{"id":"T0207","bank":"RHB","date":"2025-06-25","desc":"IBG DR PAYROLL BATCH 25-06","party":"Staff payroll","cat":"OPS","cr":0,"dr":42840.01,"ref":"774794","bal":193864.24},{"id":"T0211","bank":"RHB","date":"2025-06-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"352102","bal":233864.24},{"id":"T0209","bank":"RHB","date":"2025-06-27","desc":"CASH DEPOSIT - COUNTER SERI KEMBANGAN","party":"Cash deposit (unidentified)","cat":"P","cr":80000,"dr":0,"ref":"782759","bal":313864.24},{"id":"T0190","bank":"RHB","date":"2025-06-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2636.19,"dr":0,"ref":"545487","bal":316500.43},{"id":"T0210","bank":"RHB","date":"2025-06-28","desc":"FUND TRF TO SITI KASSIM HOLDINGS SDN BHD","party":"Siti Kassim Holdings Sdn Bhd","cat":"RP","cr":0,"dr":8000,"ref":"161877","bal":308500.43},{"id":"T0212","bank":"RHB","date":"2025-06-30","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":19.77,"ref":"610689","bal":308480.66},{"id":"T0228","bank":"RHB","date":"2025-07-01","desc":"RENTAL PMT - KAWASAN PERINDUSTRIAN BALAKONG","party":"Balakong Industrial Properties Sdn Bhd","cat":"OPS","cr":0,"dr":11000,"ref":"487422","bal":297480.66},{"id":"T0254","bank":"RHB","date":"2025-07-02","desc":"CASH WITHDRAWAL - COUNTER SERI KEMBANGAN","party":"Cash withdrawal","cat":"WD","cr":0,"dr":80000,"ref":"696539","bal":217480.66},{"id":"T0229","bank":"RHB","date":"2025-07-03","desc":"IBG CR PETRONAS DAGANGAN BHD INV-9019","party":"Petronas Dagangan Bhd","cat":"BUS","cr":85529.94,"dr":0,"ref":"497272","bal":303010.6},{"id":"T0230","bank":"RHB","date":"2025-07-05","desc":"GIRO DR MAYBANK SME TERM FINANCING INST","party":"Maybank SME Term Financing","cat":"LOAN","cr":0,"dr":12200,"ref":"925660","bal":290810.6},{"id":"T0253","bank":"RHB","date":"2025-07-06","desc":"IBG DR AGRO LADANG SUPPLIES","party":"Agro Ladang Supplies","cat":"OPS","cr":0,"dr":17784.26,"ref":"275339","bal":273026.34},{"id":"T0231","bank":"RHB","date":"2025-07-07","desc":"AUTO DEBIT CIMB HIRE PURCHASE FLEET LORRY","party":"CIMB Hire Purchase","cat":"LOAN","cr":0,"dr":4633,"ref":"544365","bal":268393.34},{"id":"T0232","bank":"RHB","date":"2025-07-07","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":1913.21,"dr":0,"ref":"243472","bal":270306.55},{"id":"T0236","bank":"RHB","date":"2025-07-08","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO43055","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":13983.8,"dr":0,"ref":"818458","bal":284290.35},{"id":"T0238","bank":"RHB","date":"2025-07-10","desc":"IBG DR FELDA ORGANIC AGRO SDN BHD","party":"Felda Organic Agro Sdn Bhd","cat":"OPS","cr":0,"dr":76843.02,"ref":"191661","bal":207447.33},{"id":"T0237","bank":"RHB","date":"2025-07-11","desc":"RENTAS CR SIME DARBY INDUSTRIAL SETTLEMENT","party":"Sime Darby Industrial","cat":"BUS","cr":50015.2,"dr":0,"ref":"490943","bal":257462.53},{"id":"T0239","bank":"RHB","date":"2025-07-12","desc":"IBG DR KOTAK PACK INDUSTRIES SDN BHD","party":"Kotak Pack Industries Sdn Bhd","cat":"OPS","cr":0,"dr":12386.5,"ref":"603315","bal":245076.03},{"id":"T0240","bank":"RHB","date":"2025-07-13","desc":"IBG CR AEON CO (M) BHD PO-791900","party":"AEON Co (M) Bhd","cat":"BUS","cr":20808.89,"dr":0,"ref":"449191","bal":265884.92},{"id":"T0233","bank":"RHB","date":"2025-07-14","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2819.74,"dr":0,"ref":"132778","bal":268704.66},{"id":"T0241","bank":"RHB","date":"2025-07-14","desc":"JOMPAY TENAGA NASIONAL BHD","party":"TNB","cat":"OPS","cr":0,"dr":4150.7,"ref":"650927","bal":264553.96},{"id":"T0242","bank":"RHB","date":"2025-07-14","desc":"JOMPAY AIR SELANGOR","party":"Air Selangor","cat":"OPS","cr":0,"dr":409.9,"ref":"124503","bal":264144.06},{"id":"T0243","bank":"RHB","date":"2025-07-14","desc":"JOMPAY TM UNIFI BIZ","party":"TM","cat":"OPS","cr":0,"dr":298,"ref":"452370","bal":263846.06},{"id":"T0244","bank":"RHB","date":"2025-07-15","desc":"KWSP / EPF CONTRIBUTION","party":"KWSP","cat":"OPS","cr":0,"dr":6508.39,"ref":"652226","bal":257337.67},{"id":"T0245","bank":"RHB","date":"2025-07-15","desc":"PERKESO SOCSO & EIS","party":"PERKESO","cat":"OPS","cr":0,"dr":895.5,"ref":"511991","bal":256442.17},{"id":"T0246","bank":"RHB","date":"2025-07-15","desc":"LHDN CP204 TAX INSTALMENT","party":"LHDN","cat":"OPS","cr":0,"dr":6500,"ref":"265337","bal":249942.17},{"id":"T0247","bank":"RHB","date":"2025-07-16","desc":"IBG CR MEGA LOGISTICS PROGRESS BILLING PB-07","party":"Mega Logistics Sdn Bhd","cat":"BUS","cr":36800.08,"dr":0,"ref":"987979","bal":286742.25},{"id":"T0248","bank":"RHB","date":"2025-07-18","desc":"IBG DR LADANG HIJAU ORGANIK ENTERPRISE","party":"Ladang Hijau Organik","cat":"OPS","cr":0,"dr":45815.37,"ref":"113892","bal":240926.88},{"id":"T0249","bank":"RHB","date":"2025-07-20","desc":"IBG CR JAYA GROCER SDN BHD","party":"Jaya Grocer Sdn Bhd","cat":"BUS","cr":12297.2,"dr":0,"ref":"842305","bal":253224.08},{"id":"T0250","bank":"RHB","date":"2025-07-20","desc":"PETRON FLEET CARD SETTLEMENT","party":"Petron Malaysia","cat":"OPS","cr":0,"dr":5067.99,"ref":"842842","bal":248156.09},{"id":"T0234","bank":"RHB","date":"2025-07-21","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2963.54,"dr":0,"ref":"846159","bal":251119.63},{"id":"T0251","bank":"RHB","date":"2025-07-22","desc":"DUITNOW CR LOTUSS STORES (M) SDN BHD PO50221","party":"Lotus's Stores (M) Sdn Bhd","cat":"BUS","cr":14434.43,"dr":0,"ref":"113179","bal":265554.06},{"id":"T0252","bank":"RHB","date":"2025-07-25","desc":"IBG DR PAYROLL BATCH 25-07","party":"Staff payroll","cat":"OPS","cr":0,"dr":42644.85,"ref":"288575","bal":222909.21},{"id":"T0256","bank":"RHB","date":"2025-07-26","desc":"IBG CR NUSANTARA ORGANIC FOODS - OWN A/C MBI","party":"Own account (Maybank Islamic)","cat":"A","cr":40000,"dr":0,"ref":"174940","bal":262909.21},{"id":"T0257","bank":"RHB","date":"2025-07-27","desc":"FD PLACEMENT - RHB FIXED DEPOSIT","party":"Own fixed deposit","cat":"OWN","cr":0,"dr":50000,"ref":"951248","bal":212909.21},{"id":"T0235","bank":"RHB","date":"2025-07-28","desc":"CDM CASH DEPOSIT - BALAKONG","party":"Cash deposits (retail)","cat":"BUS","cr":2268.65,"dr":0,"ref":"209988","bal":215177.86},{"id":"T0255","bank":"RHB","date":"2025-07-28","desc":"FUND TRF TO SITI KASSIM HOLDINGS SDN BHD","party":"Siti Kassim Holdings Sdn Bhd","cat":"RP","cr":0,"dr":8000,"ref":"215426","bal":207177.86},{"id":"T0258","bank":"RHB","date":"2025-07-31","desc":"SERVICE CHARGES","party":"RHB","cat":"CHG","cr":0,"dr":20.11,"ref":"252249","bal":207157.75}],"eod":{"RHB":{"2025-02-01":101450.2,"2025-02-02":101450.2,"2025-02-03":182057.68,"2025-02-04":182057.68,"2025-02-05":169857.68,"2025-02-06":154056.61,"2025-02-07":151782.42,"2025-02-08":165365.79,"2025-02-09":165365.79,"2025-02-10":90869.57,"2025-02-11":144946.16,"2025-02-12":135197.88,"2025-02-13":157921.02,"2025-02-14":156073.69,"2025-02-15":178253.78,"2025-02-16":178253.78,"2025-02-17":178253.78,"2025-02-18":138284.66,"2025-02-19":138284.66,"2025-02-20":143938.98,"2025-02-21":147081.13,"2025-02-22":159113.52,"2025-02-23":159113.52,"2025-02-24":159113.52,"2025-02-25":114570.13,"2025-02-26":154570.13,"2025-02-27":154570.13,"2025-02-28":137239.46,"2025-03-01":126239.46,"2025-03-02":126239.46,"2025-03-03":126239.46,"2025-03-04":126239.46,"2025-03-05":247341.05,"2025-03-06":228960.71,"2025-03-07":227029.97,"2025-03-08":238788.85,"2025-03-09":238788.85,"2025-03-10":213151.41,"2025-03-11":213151.41,"2025-03-12":202462.69,"2025-03-13":223467.31,"2025-03-14":222031.71,"2025-03-15":208023.88,"2025-03-16":208023.88,"2025-03-17":243185.32,"2025-03-18":202832.44,"2025-03-19":202832.44,"2025-03-20":211984.83,"2025-03-21":214243.98,"2025-03-22":227544.98,"2025-03-23":227544.98,"2025-03-24":227544.98,"2025-03-25":183404.63,"2025-03-26":223404.63,"2025-03-27":173404.63,"2025-03-28":175403.06,"2025-03-29":175403.06,"2025-03-30":175403.06,"2025-03-31":175364.06,"2025-04-01":164364.06,"2025-04-02":164364.06,"2025-04-03":253990.52,"2025-04-04":253990.52,"2025-04-05":241790.52,"2025-04-06":241790.52,"2025-04-07":239820.15,"2025-04-08":253315.67,"2025-04-09":253315.67,"2025-04-10":228431,"2025-04-11":228431,"2025-04-12":218106.03,"2025-04-13":239390.41,"2025-04-14":218276.99,"2025-04-15":204279.54,"2025-04-16":257401.4,"2025-04-17":257401.4,"2025-04-18":214111.64,"2025-04-19":214111.64,"2025-04-20":220531.87,"2025-04-21":222472.27,"2025-04-22":215509.12,"2025-04-23":215509.12,"2025-04-24":215509.12,"2025-04-25":171154.97,"2025-04-26":211154.97,"2025-04-27":211154.97,"2025-04-28":206152.51,"2025-04-29":206152.51,"2025-04-30":206118.92,"2025-05-01":195118.92,"2025-05-02":195118.92,"2025-05-03":195118.92,"2025-05-04":284369.92,"2025-05-05":272169.92,"2025-05-06":255915.98,"2025-05-07":253844.55,"2025-05-08":267111.21,"2025-05-09":267111.21,"2025-05-10":187244.26,"2025-05-11":240705.72,"2025-05-12":230397.12,"2025-05-13":249943.75,"2025-05-14":248383.91,"2025-05-15":234319.03,"2025-05-16":267855.41,"2025-05-17":267855.41,"2025-05-18":225422.65,"2025-05-19":226622.65,"2025-05-20":234442.17,"2025-05-21":236444.28,"2025-05-22":250531.66,"2025-05-23":250531.66,"2025-05-24":250531.66,"2025-05-25":207966.98,"2025-05-26":247966.98,"2025-05-27":197966.98,"2025-05-28":192615.51,"2025-05-29":192615.51,"2025-05-30":192615.51,"2025-05-31":192570.99,"2025-06-01":181570.99,"2025-06-02":181570.99,"2025-06-03":181570.99,"2025-06-04":265052.44,"2025-06-05":252852.44,"2025-06-06":236818.42,"2025-06-07":234045.51,"2025-06-08":245052.34,"2025-06-09":245052.34,"2025-06-10":165510.06,"2025-06-11":220512.17,"2025-06-12":209553.74,"2025-06-13":232313.92,"2025-06-14":230631.17,"2025-06-15":216485.79,"2025-06-16":216485.79,"2025-06-17":257415.78,"2025-06-18":215585.31,"2025-06-19":215585.31,"2025-06-20":222364.44,"2025-06-21":225222.78,"2025-06-22":236704.25,"2025-06-23":236704.25,"2025-06-24":236704.25,"2025-06-25":193864.24,"2025-06-26":233864.24,"2025-06-27":313864.24,"2025-06-28":308500.43,"2025-06-29":308500.43,"2025-06-30":308480.66,"2025-07-01":297480.66,"2025-07-02":217480.66,"2025-07-03":303010.6,"2025-07-04":303010.6,"2025-07-05":290810.6,"2025-07-06":273026.34,"2025-07-07":270306.55,"2025-07-08":284290.35,"2025-07-09":284290.35,"2025-07-10":207447.33,"2025-07-11":257462.53,"2025-07-12":245076.03,"2025-07-13":265884.92,"2025-07-14":263846.06,"2025-07-15":249942.17,"2025-07-16":286742.25,"2025-07-17":286742.25,"2025-07-18":240926.88,"2025-07-19":240926.88,"2025-07-20":248156.09,"2025-07-21":251119.63,"2025-07-22":265554.06,"2025-07-23":265554.06,"2025-07-24":265554.06,"2025-07-25":222909.21,"2025-07-26":262909.21,"2025-07-27":212909.21,"2025-07-28":207177.86,"2025-07-29":207177.86,"2025-07-30":207177.86,"2025-07-31":207157.75},"MBI":{"2025-02-01":41250.55,"2025-02-02":41250.55,"2025-02-03":41250.55,"2025-02-04":46682.3,"2025-02-05":46682.3,"2025-02-06":46682.3,"2025-02-07":46682.3,"2025-02-08":46682.3,"2025-02-09":65081.06,"2025-02-10":65081.06,"2025-02-11":84569.56,"2025-02-12":82324.69,"2025-02-13":82324.69,"2025-02-14":65195.26,"2025-02-15":65195.26,"2025-02-16":74717.32,"2025-02-17":74717.32,"2025-02-18":79816.91,"2025-02-19":84924.52,"2025-02-20":83161.31,"2025-02-21":79810.18,"2025-02-22":79810.18,"2025-02-23":97949.4,"2025-02-24":97949.4,"2025-02-25":104249.28,"2025-02-26":64249.28,"2025-02-27":64249.28,"2025-02-28":64305.07,"2025-03-01":64305.07,"2025-03-02":64305.07,"2025-03-03":64305.07,"2025-03-04":70810.59,"2025-03-05":70810.59,"2025-03-06":70810.59,"2025-03-07":70810.59,"2025-03-08":70810.59,"2025-03-09":86915.06,"2025-03-10":86915.06,"2025-03-11":104171.64,"2025-03-12":101218.14,"2025-03-13":101218.14,"2025-03-14":86337.63,"2025-03-15":86337.63,"2025-03-16":95993.17,"2025-03-17":95993.17,"2025-03-18":102853.03,"2025-03-19":109764.65,"2025-03-20":107645.72,"2025-03-21":104137.76,"2025-03-22":104137.76,"2025-03-23":121194.39,"2025-03-24":121194.39,"2025-03-25":126197.36,"2025-03-26":86197.36,"2025-03-27":86197.36,"2025-03-28":86197.36,"2025-03-29":86197.36,"2025-03-30":86197.36,"2025-03-31":86256.02,"2025-04-01":86256.02,"2025-04-02":86256.02,"2025-04-03":86256.02,"2025-04-04":93011.5,"2025-04-05":93011.5,"2025-04-06":93011.5,"2025-04-07":93011.5,"2025-04-08":93011.5,"2025-04-09":108009.19,"2025-04-10":108009.19,"2025-04-11":123012.61,"2025-04-12":120248.88,"2025-04-13":120248.88,"2025-04-14":102054.84,"2025-04-15":102054.84,"2025-04-16":112425.68,"2025-04-17":112425.68,"2025-04-18":118631.09,"2025-04-19":124646.73,"2025-04-20":122477.77,"2025-04-21":119649.77,"2025-04-22":119649.77,"2025-04-23":136630.25,"2025-04-24":136630.25,"2025-04-25":142307.16,"2025-04-26":102307.16,"2025-04-27":102307.16,"2025-04-28":102307.16,"2025-04-29":102307.16,"2025-04-30":102354.68,"2025-05-01":102354.68,"2025-05-02":102354.68,"2025-05-03":102354.68,"2025-05-04":109331.97,"2025-05-05":109331.97,"2025-05-06":109331.97,"2025-05-07":109331.97,"2025-05-08":109331.97,"2025-05-09":124787.03,"2025-05-10":124787.03,"2025-05-11":139825.06,"2025-05-12":137163.23,"2025-05-13":137163.23,"2025-05-14":120551.09,"2025-05-15":120551.09,"2025-05-16":130142.81,"2025-05-17":130142.81,"2025-05-18":135434.61,"2025-05-19":140461.15,"2025-05-20":138954.82,"2025-05-21":135416.94,"2025-05-22":135416.94,"2025-05-23":150374.37,"2025-05-24":150374.37,"2025-05-25":157254.85,"2025-05-26":117254.85,"2025-05-27":117254.85,"2025-05-28":117254.85,"2025-05-29":117254.85,"2025-05-30":117254.85,"2025-05-31":117281.45,"2025-06-01":117281.45,"2025-06-02":117281.45,"2025-06-03":117281.45,"2025-06-04":123917.93,"2025-06-05":123917.93,"2025-06-06":123917.93,"2025-06-07":123917.93,"2025-06-08":123917.93,"2025-06-09":142250.13,"2025-06-10":142250.13,"2025-06-11":159039.28,"2025-06-12":156407.91,"2025-06-13":156407.91,"2025-06-14":137881.55,"2025-06-15":137881.55,"2025-06-16":148331.87,"2025-06-17":148331.87,"2025-06-18":154915.59,"2025-06-19":160305.35,"2025-06-20":158533.09,"2025-06-21":155317.35,"2025-06-22":155317.35,"2025-06-23":169645.05,"2025-06-24":169645.05,"2025-06-25":176441.1,"2025-06-26":136441.1,"2025-06-27":136441.1,"2025-06-28":136441.1,"2025-06-29":136441.1,"2025-06-30":136485.08,"2025-07-01":136485.08,"2025-07-02":136485.08,"2025-07-03":136485.08,"2025-07-04":142704.36,"2025-07-05":142704.36,"2025-07-06":142704.36,"2025-07-07":142704.36,"2025-07-08":142704.36,"2025-07-09":159811.93,"2025-07-10":159811.93,"2025-07-11":177762.03,"2025-07-12":175382.37,"2025-07-13":175382.37,"2025-07-14":157956.81,"2025-07-15":157956.81,"2025-07-16":166520.39,"2025-07-17":166520.39,"2025-07-18":173104.17,"2025-07-19":178577.12,"2025-07-20":176539.23,"2025-07-21":173103.03,"2025-07-22":173103.03,"2025-07-23":190120.43,"2025-07-24":190120.43,"2025-07-25":196206.97,"2025-07-26":156206.97,"2025-07-27":156206.97,"2025-07-28":156206.97,"2025-07-29":156206.97,"2025-07-30":156206.97,"2025-07-31":156235.41}},"ma":{"years":["FY2023","FY2024","FY2025 (draft)"],"revenue":[3120000,3615000,4210000],"cogs":[2215000,2530000,2905000],"opex":[512000,585000,650000],"depreciation":[88000,96000,104000],"finance":[61000,74000,79000],"tax":[58000,79000,112000],"totalAssets":[2480000,2950000,3420000],"totalLiabilities":[1390000,1610000,1780000],"currentAssets":[960000,1140000,1320000],"currentLiabilities":[610000,700000,760000],"receivables":[410000,480000,590000],"paidUp":500000,"gp":[905000,1085000,1305000],"ebitda":[393000,500000,655000],"pbt":[244000,330000,472000],"pat":[186000,251000,360000],"equity":[1090000,1340000,1640000]},"bureau":{"ccris":"No arrears in last 12 months (CCRIS conduct 0/0)","ctos":"No legal / litigation records","pep":"Director PEP hit cleared (false positive, NRIC mismatch)","ssm":"Active · Private Limited (Sdn Bhd)"},"facility":{"type":"SME Term Financing-i","amount":800000,"tenure":60,"rate":5.5,"purpose":"Working capital & cold-room expansion","collateral":"Factory lot, Kawasan Perindustrian Balakong","omv":1500000}};
+(function () {
+  const q = new URLSearchParams(location.search.replace(/;/g, '&'));
+  const LEAD = (q.get('leadid') || q.get('leadId') || '').match(/^\d+/)?.[0] || '';
+  const COMPANY = q.get('company') || D.company.name;
+  const KEY = 'bsa-live:' + (LEAD || 'demo');
+  const LBL = { BUS: 'Business income', A: 'Own account transfer', C: 'Non-business credit', E: 'Loan disbursement', G: 'Related party credit', I: 'Returned cheque reversal', P: 'Window dressing', OPS: 'Operating payment', LOAN: 'Loan / HP commitment', RP: 'Related party payment', OWN: 'Own account / FD', RTN: 'Returned cheque', WD: 'Window dressing reversal', CHG: 'Bank charges' };
+  const CRC = ['BUS', 'A', 'C', 'E', 'G', 'I', 'P'], DRC = ['OPS', 'LOAN', 'RP', 'OWN', 'RTN', 'WD', 'CHG'];
+  const RMf = (n) => 'RM ' + fmt0(n);
+  const dmy = (iso) => iso.split('-').reverse().join('/');
+  const bankName = (id) => (id === 'RHB' ? 'RHB' : 'Maybank Islamic');
+
+  // ---------------- AI transaction review (on-page model, deterministic) ----------------
+  const byId = Object.fromEntries(D.txns.map((t) => [t.id, t]));
+  // per-payer medians, so the AI can spot unusually large receipts
+  const med = (v) => { const x = [...v].sort((a, b) => a - b); return x[Math.floor(x.length / 2)] || 0; };
+  const payerMed = {};
+  for (const t of D.txns) if (t.cr) (payerMed[t.party] = payerMed[t.party] || []).push(t.cr);
+  for (const k of Object.keys(payerMed)) payerMed[k] = med(payerMed[k]);
+  const cdm = D.txns.filter((t) => /CDM CASH DEPOSIT/.test(t.desc)).map((t) => t.cr).sort((a, b) => a - b);
+  const cdmP85 = cdm[Math.floor(cdm.length * 0.85)] || Infinity;
+  function aiReview(t) {
+    const d = t.desc, amt = t.cr || t.dr, round = amt >= 10000 && amt % 1000 === 0;
+    if (t.cr) {
+      if (/DIRECTOR ADVANCE|SITI BINTI KASSIM/.test(d)) return ['G', 97, 'Credit from the director by name; not trading income.'];
+      if (/OWN A\/C/.test(d)) return ['A', 99, 'Transfer between the company\'s own accounts.'];
+      if (/CASH DEPOSIT - COUNTER/.test(d)) {
+        const back = D.txns.find((x) => x.dr === t.cr && /CASH WITHDRAWAL/.test(x.desc) && Math.abs(new Date(x.date) - new Date(t.date)) <= 6 * 864e5);
+        if (back) return ['P', 94, `Round ${RMf(t.cr)} counter deposit near month-end, withdrawn on ${dmy(back.date)}. Likely window dressing.`];
+        if (round) return ['C', 71, 'Large round cash deposit with no matching invoice pattern.'];
+      }
+      if (/REFUND|HIBAH/.test(d)) return ['C', 92, 'Refund / profit credit, not sales.'];
+      if (/RETURNED/.test(d)) return ['I', 90, 'Reversal of a returned cheque.'];
+      if (/CDM CASH DEPOSIT/.test(d) && amt >= cdmP85) return ['BUS', 64, `Cash deposit of ${RMf(amt)} is in the top 15% of CDM deposits. Likely cash sales; ask for invoices.`];
+      if (payerMed[t.party] && amt > 1.6 * payerMed[t.party] && !/CDM/.test(d)) return ['BUS', 71, `${(amt / payerMed[t.party]).toFixed(1)}x this payer's usual amount. Check it is not a one-off before annualising.`];
+      return ['BUS', 88 + (amt % 9), 'Recurring payer pattern consistent with trade receipts.'];
+    }
+    if (/SITI KASSIM HOLDINGS/.test(d)) return ['RP', 96, 'Payment to a company owned by the director.'];
+    if (/OWN A\/C/.test(d)) return ['OWN', 99, 'Transfer to the company\'s own RHB account.'];
+    if (/REPLACEMENT PMT/.test(d)) return ['OPS', 93, 'Replaces the returned cheque to the same supplier.'];
+    if (/LHDN|TAX/.test(d)) return ['OPS', 95, 'Statutory tax instalment.'];
+    if (/HIRE PURCHASE|TERM FINANCING/.test(d)) return ['LOAN', 99, 'Fixed monthly instalment to a financier.'];
+    if (/FD PLACEMENT/.test(d)) return ['OWN', 98, 'Placement into the company\'s own fixed deposit.'];
+    if (/RETURNED CHEQUE CHARGES|SERVICE CHARGES/.test(d)) return ['CHG', 99, 'Bank fee.'];
+    if (/CASH WITHDRAWAL - COUNTER/.test(d)) {
+      const dep = D.txns.find((x) => x.cr === t.dr && /CASH DEPOSIT - COUNTER/.test(x.desc) && Math.abs(new Date(x.date) - new Date(t.date)) <= 6 * 864e5);
+      if (dep) return ['WD', 94, `Reverses the ${RMf(t.dr)} counter deposit of ${dmy(dep.date)}.`];
+    }
+    if (/RETURN/.test(d) && t.cat === 'RTN') return ['RTN', 97, 'Outward cheque returned unpaid.'];
+    return [t.cat === 'RTN' ? 'RTN' : 'OPS', 87 + (Math.round(amt) % 11), 'Supplier, utility or statutory payment.'];
+  }
+  const AI = Object.fromEntries(D.txns.map((t) => [t.id, aiReview(t)]));
+  // 'disagree': AI tag differs from the effective tag; 'review': agrees but low confidence; 'sales': AI does not support a pending Sales proposal
+  const aiState = (t) => { const e = effectiveCat(t, S.ov), o = S.ov[t.id]; if (AI[t.id][0] !== e) return 'disagree'; if (o && o.sales && o.credit === 'PENDING' && o.sales !== AI[t.id][0]) return 'sales'; return AI[t.id][1] < 75 ? 'review' : 'agree'; };
+
+  // ---------------- state ----------------
+  const seedOv = () => {
+    const o = {};
+    const f = (re, m) => D.txns.find((t) => re.test(t.desc) && (!m || t.date.startsWith(m)));
+    const set = (t, sales, credit, remark) => t && (o[t.id] = { sales, credit, remark });
+    set(f(/DIRECTOR ADVANCE/), 'BUS', 'REJECT', 'Sales: director top-up used for supplier payments. Credit: not trading income.');
+    set(f(/CASH DEPOSIT - COUNTER/), 'BUS', 'REJECT', 'Sales: cash sales from a trade fair. Credit: reversed within days, no invoices.');
+    set(f(/SITI KASSIM HOLDINGS/, '2025-06'), 'OPS', 'PENDING', 'Sales: claims it is a logistics service fee. Awaiting invoice.');
+    return o;
+  };
+  const DEF = () => ({ ov: seedOv(), p: { amount: D.facility.amount, tenure: D.facility.tenure, rate: D.facility.rate, haircut: 15, stress: false }, exc: [], audit: [], role: 'SALES', saved: null });
+  let S;
+  try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = DEF(); }
+  const F = { month: '', bank: '', tag: '', q: '', only: '' };
+  let A = analyse(D, S.ov, S.p), prevK = {};
+  const chat = [{ b: 1, t: `Hi, I'm the statement analyst. I've read ${D.txns.length} transactions across ${D.banks.length} accounts (${D.months[0].label} to ${D.months[D.months.length - 1].label}). Ask me about DSR, related parties, window dressing, customers, or "what if RM 600k over 48 months".` }];
+
+  const persist = () => { S.saved = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const log = (what) => { S.audit.unshift({ at: new Date().toISOString(), who: S.role === 'SALES' ? 'Sales (RM)' : 'Credit approver', what }); S.audit = S.audit.slice(0, 200); };
+  const toast = (m) => { const e = document.getElementById('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
+  const eff = (t) => effectiveCat(t, S.ov);
+
+  // ---------------- AI narrative ----------------
+  function narrative() {
+    const a = A, top = a.customers[0], pending = Object.values(S.ov).filter((o) => o.sales && o.credit === 'PENDING').length;
+    const disagree = D.txns.filter((t) => aiState(t) === 'disagree').length, review = D.txns.filter((t) => aiState(t) === 'review').length, vsSales = D.txns.filter((t) => aiState(t) === 'sales').length;
+    const verdict = a.dsr <= 0.6 && a.dscr >= 1.5 ? ['Comfortable', 'g'] : a.dsr <= 0.75 && a.dscr >= 1.25 ? ['Within policy, thin buffer', 'a'] : ['Outside policy', 'r'];
+    const pts = [
+      `Recognised business income averages <b>${RMf(a.income)}</b>/month, ${a.trend >= 0 ? 'up' : 'down'} <b>${pct(Math.abs(a.trend))}</b> in the last 3 months vs the first 3, with ${pct(a.crVol, 0)} month-to-month volatility.`,
+      `At ${RMf(a.p.amount)} over ${a.p.tenure} months (${a.p.rate}%), DSR is <b>${pct(a.dsr)}</b> and DSCR <b>${a.dscr.toFixed(2)}x</b> after a ${a.p.haircut}% haircut${a.p.stress ? ', with related-party payments stressed in' : ''}.`,
+      `${a.flags.window.length ? `<b>${a.flags.window.length}</b> window-dressing deposit (${RMf(a.flags.window.reduce((s, t) => s + t.cr, 0))}) excluded. ` : ''}${a.flags.returned.length ? `<b>${a.flags.returned.length}</b> outward returned cheque. ` : ''}Related-party flows total ${RMf(a.total('dr_RP') + a.total('cr_G'))}.`,
+      `Top customer ${esc(top.party)} is <b>${pct(top.share)}</b> of business credits${top.share > 0.4 ? ' (above the 40% concentration limit)' : ''}; combined average EOD balance ${RMf(a.combinedEod)}.`,
+      `${pending ? `<b>${pending}</b> Sales reclassification${pending > 1 ? 's' : ''} awaiting Credit${vsSales ? `, <b>${vsSales}</b> not supported by AI` : ''}. ` : 'No open reclassifications. '}${disagree ? `AI suggests a different tag on <b>${disagree}</b> transaction${disagree > 1 ? 's' : ''}. ` : ''}${review ? `<b>${review}</b> low-confidence item${review > 1 ? 's' : ''} need evidence (large CDM cash, lumpy billing).` : ''}`,
+    ];
+    return { pts, verdict };
+  }
+
+  // ---------------- Ask AI ----------------
+  function answer(raw) {
+    const s = raw.toLowerCase(), a = A;
+    const money = s.match(/(?:rm\s*)?(\d+(?:\.\d+)?)\s*(k|m|mil|million)?\b/);
+    const months = s.match(/(\d+)\s*(?:months?|m\b|mths?)/), years = s.match(/(\d+)\s*(?:years?|yrs?)/);
+    if (/what if|if we|scenario|instead|\bat rm|reduce|increase/.test(s) && money) {
+      let amt = parseFloat(money[1]) * (money[2] ? (/m/.test(money[2]) && money[2] !== 'k' ? 1e6 : 1e3) : 1);
+      if (amt < 1000) amt *= 1000;
+      const ten = months ? +months[1] : years ? +years[1] * 12 : a.p.tenure;
+      const b = analyse(D, S.ov, Object.assign({}, a.p, { amount: amt, tenure: ten }));
+      return `Scenario: ${RMf(amt)} over ${ten} months at ${a.p.rate}%\n• Instalment ${RMf(b.inst)}/month (now ${RMf(a.inst)})\n• DSR ${pct(b.dsr)} (now ${pct(a.dsr)})\n• DSCR ${b.dscr.toFixed(2)}x (now ${a.dscr.toFixed(2)}x)\n${b.dsr <= 0.75 && b.dscr >= 1.25 ? 'Within policy.' : 'Outside policy (DSR ≤ 75%, DSCR ≥ 1.25x).'} Type "apply" to set these as the facility inputs.`;
+    }
+    if (/^apply/.test(s) && answer.last) { Object.assign(S.p, answer.last); log(`Applied AI scenario: ${RMf(S.p.amount)} / ${S.p.tenure}M`); recalc(); return `Done. Facility set to ${RMf(S.p.amount)} over ${S.p.tenure} months. DSR is now ${pct(A.dsr)}.`; }
+    if (/max|how much|maximum|afford|entitle|capacity/.test(s)) {
+      const cap = pv(0.75 * a.ncf - a.commit, a.p.rate, a.p.tenure);
+      return `Maximum financing at 75% DSR: ${RMf(cap)} over ${a.p.tenure} months at ${a.p.rate}%.\nWorking: 75% × net cash flow ${RMf(a.ncf)} = ${RMf(0.75 * a.ncf)}, less existing commitments ${RMf(a.commit)} leaves ${RMf(0.75 * a.ncf - a.commit)}/month for the new instalment.`;
+    }
+    if (/dsr|dscr|ratio|service|cover/.test(s)) return `DSR ${pct(a.dsr)} = (existing commitments ${RMf(a.commit)} + new instalment ${RMf(a.inst)}${a.p.stress ? ` + related-party ${RMf(a.rp)}` : ''}) ÷ net cash flow ${RMf(a.ncf)}.\nNet cash flow = business income ${RMf(a.income)} − operating payments, after a ${a.p.haircut}% haircut.\nDSCR is the inverse: ${a.dscr.toFixed(2)}x. Policy: DSR ≤ 75%, DSCR ≥ 1.25x.`;
+    if (/related|director|siti|holdings|rpt/.test(s)) {
+      const rp = a.tx.filter((t) => t.eff === 'RP' || t.eff === 'G');
+      return `Related-party flows (${rp.length}):\n${rp.slice(0, 8).map((t) => `• ${dmy(t.date)} ${t.desc.slice(0, 46)} ${t.cr ? '+' : '−'}${RMf(t.cr || t.dr)}`).join('\n')}${rp.length > 8 ? `\n…and ${rp.length - 8} more` : ''}\nThey are excluded from income and, unless "stress related party" is on, from DSR.`;
+    }
+    if (/window|dressing|cash dep|round/.test(s)) {
+      const w = a.tx.filter((t) => AI[t.id][0] === 'P' || AI[t.id][0] === 'WD');
+      return w.length ? `Window dressing detected:\n${w.map((t) => `• ${dmy(t.date)} ${t.desc} ${t.cr ? '+' : '−'}${RMf(t.cr || t.dr)}`).join('\n')}\nA round counter deposit just before month-end, taken back out within days. It inflates the month-end balance, so it is excluded from income.` : 'No window-dressing pattern found.';
+    }
+    if (/cheque|bounce|return/.test(s)) return a.flags.returned.length ? `${a.flags.returned.length} outward returned cheque:\n${a.flags.returned.map((t) => `• ${dmy(t.date)} ${t.desc} ${RMf(t.dr)}`).join('\n')}\nSettled by IBG afterwards. One return in 6 months is a minor conduct flag.` : 'No returned cheques.';
+    if (/customer|concentrat|top|payer|buyer/.test(s)) return `Top customers (share of business credits):\n${a.customers.slice(0, 5).map((c, i) => `${i + 1}. ${c.party}: ${RMf(c.amt)} (${pct(c.share)})`).join('\n')}\nLimit: 40% for any one customer.`;
+    if (/trend|grow|month|seasonal/.test(s)) return `Business income by month:\n${a.months.map((m) => `• ${m.label}: ${RMf(m.net)}`).join('\n')}\nLast 3 vs first 3 months: ${a.trend >= 0 ? '+' : ''}${pct(a.trend)}.`;
+    if (/balance|eod|liquid/.test(s)) return `Average EOD balance: ${D.banks.map((b) => `${b.name} ${RMf(a.bankAvgEod[b.id])}`).join(', ')}. Combined ${RMf(a.combinedEod)}; lowest combined daily balance ${RMf(a.lowestEod)}.`;
+    if (/pending|open|reclass|sales/.test(s)) { const p = Object.entries(S.ov).filter(([, o]) => o.sales && o.credit === 'PENDING'); return p.length ? `Awaiting Credit:\n${p.map(([id, o]) => `• ${byId[id].desc}: ${LBL[byId[id].cat]} → ${LBL[o.sales]}`).join('\n')}` : 'Nothing is awaiting Credit.'; }
+    if (/summar|recommend|overall|opinion|verdict|risk/.test(s)) { const n = narrative(); return n.pts.map((p) => '• ' + p.replace(/<[^>]+>/g, '')).join('\n') + `\nOverall: ${n.verdict[0]}.`; }
+    return 'I can answer: DSR / DSCR, maximum amount, related parties, window dressing, returned cheques, top customers, monthly trend, balances, pending reclassifications, a summary, or a scenario like "what if RM 600k over 48 months".';
+  }
+
+  // ---------------- render ----------------
+  const kpi = (id, l, v, s, c) => `<div class="kpi ${c || ''}" data-k="${id}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || '&nbsp;'}</div></div>`;
+  const ttl = (h, icon, tags, big, ai) => `<div class="ttl"><span class="ic ${ai ? 'ai' : ''}">${icon}</span>${big ? `<h1>${h}</h1>` : `<h2>${h}</h2>`}<span class="sp"></span>${tags || ''}</div>`;
+  const opts = (codes, sel, blank) => (blank ? `<option value="">${blank}</option>` : '') + codes.map((c) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${LBL[c]}</option>`).join('');
+
+  function header() {
+    const a = A, sales = S.role === 'SALES';
+    return `<div class="card">
+      ${ttl('Bank Statement Analyser &amp; Dual-Track Classifier', '▤', `
+        <div class="seg" role="group" aria-label="Role"><button data-role="SALES" class="${sales ? 'on' : ''}">Sales (RM)</button><button data-role="CREDIT" class="${!sales ? 'on' : ''}">Credit approver</button></div>
+        <button class="btn" data-act="csv">Export CSV</button><button class="btn" data-act="reset">Reset</button><button class="btn pri" data-act="save">Save</button>`, 1)}
+      <p class="desc">${esc(COMPANY)}${LEAD ? ` · Lead ${LEAD}` : ''} · ${D.banks.map((b) => `${esc(b.name)} (${b.acct})`).join(' · ')}${S.saved ? ` · <span style="color:#15803D">Saved ${new Date(S.saved).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}</span>` : ''}</p>
+      <div class="kpis">
+        ${kpi('inc', 'Monthly business income', RMf(a.income), `Net cash flow (${100 - a.p.haircut}%) ${RMf(a.ncf)}`)}
+        ${kpi('com', 'Monthly loan &amp; commitments', RMf(a.commit), `+ proposed instalment ${RMf(a.inst)}`)}
+        ${kpi('rp', 'Related party payments', RMf(a.rp) + '/mo', a.p.stress ? 'Included in DSR (stress)' : 'Excluded from DSR', 'p')}
+        ${kpi('dsr', 'Live DSR', pct(a.dsr), 'Policy max 75%', a.dsr <= 0.6 ? 'g' : a.dsr <= 0.75 ? 'a' : 'r')}
+        ${kpi('dscr', 'Live DSCR coverage', a.dscr.toFixed(2) + 'x', 'Minimum benchmark 1.25x', a.dscr >= 1.5 ? 'g' : a.dscr >= 1.25 ? 'a' : 'r')}
+        ${kpi('eod', 'Combined avg EOD', RMf(a.combinedEod), 'Average end-of-day balance')}
+      </div>
+      <div class="form" style="margin-top:14px">
+        <label>Proposed amount (RM)<input class="inp" data-p="amount" type="number" step="10000" min="10000" value="${a.p.amount}"></label>
+        <label>Tenure (months)<input class="inp" data-p="tenure" type="number" step="12" min="12" max="120" value="${a.p.tenure}"></label>
+        <label>Rate (% p.a.)<input class="inp" data-p="rate" type="number" step="0.05" min="0" max="20" value="${a.p.rate}"></label>
+        <label>Cash-flow haircut (%)<input class="inp" data-p="haircut" type="number" step="5" min="0" max="50" value="${a.p.haircut}"></label>
+        <label class="chk"><input type="checkbox" data-p="stress" ${a.p.stress ? 'checked' : ''}> Stress related-party payments into DSR</label>
+        <div style="font-size:11.5px;color:#64748B;padding-bottom:7px">Instalment <b style="color:#1E2A5A">${RMf(a.inst)}</b>/month · surplus <b style="color:${a.ncf - a.service >= 0 ? '#15803D' : '#B91C1C'}">${RMf(a.ncf - a.service)}</b></div>
+      </div>
+    </div>`;
+  }
+
+  function aiCard() {
+    const n = narrative(), sugg = D.txns.filter((t) => aiState(t) === 'disagree' && !(S.ov[t.id] && S.ov[t.id].sales === AI[t.id][0])), flags = D.txns.filter((t) => aiState(t) !== 'agree');
+    return `<div class="card">${ttl('AI Statement Analyst', '✦', `<span class="tag ${n.verdict[1]}">${n.verdict[0]}</span>`, 0, 1)}
+      <p class="desc">Reads every transaction, explains the figures and suggests reclassifications. Updates as you edit. Suggestions only change the figures after Credit concurs.</p>
+      <div class="ai-wrap">
+        <div class="ai-box"><b style="color:#6D28D9">Summary</b><ul>${n.pts.map((p) => `<li>${p}</li>`).join('')}</ul>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+            <span class="tag p">${flags.length} AI flag${flags.length === 1 ? '' : 's'}</span>
+            <button class="btn xs" data-act="showai" ${flags.length ? '' : 'disabled'}>Review in ledger</button>
+            ${S.role === 'SALES' ? `<button class="btn xs ai" data-act="applyai" ${sugg.length ? '' : 'disabled'}>Propose all to Credit</button>` : `<button class="btn xs ai" data-act="concurall" ${Object.values(S.ov).some((o) => o.sales && o.credit === 'PENDING') ? '' : 'disabled'}>Concur all AI-backed</button>`}
+          </div></div>
+        <div class="ai-box"><b style="color:#6D28D9">Ask AI</b>
+          <div class="chat" id="chat">${chat.map((m) => `<div class="msg ${m.b ? 'b' : 'u'}">${esc(m.t)}</div>`).join('')}</div>
+          <div class="chips">${['Maximum amount?', 'Explain DSR', 'What if RM 600k over 48 months', 'Related parties', 'Window dressing', 'Top customers'].map((c) => `<span class="chip" data-ask="${c}">${c}</span>`).join('')}</div>
+          <form id="askf" style="display:flex;gap:6px"><input class="inp" id="ask" placeholder="Ask about this statement…" style="flex:1" autocomplete="off"><button class="btn ai">Ask</button></form>
+        </div>
+      </div></div>`;
+  }
+
+  function summary() {
+    const M = A.months;
+    const row = (label, f, cls, once) => `<tr class="${cls || ''}"><td>${label}</td>${M.map((m) => `<td>${f(m)}</td>`).join('')}<td>${once ? '<span style="color:#94A3B8">one-off</span>' : f(null)}</td></tr>`;
+    const amt = (k) => (m) => (m ? fmt(m[k]) : fmt(A.annual(k)));
+    const cnt = (k) => (m) => (m ? m[k] : Math.round(A.avg(k) * 12));
+    return `<div class="card">${ttl('Bank Statement Analyser Summary', '∑', '<span class="tag s">Recalculates live</span>')}
+      <div class="tw"><table><tr><th>Item (RM)</th>${M.map((m) => `<th>${m.label}</th>`).join('')}<th>Annualised (12M)</th></tr>
+      ${row('Total no. of credit transactions', cnt('crN'))}${row('Total amount of credit transactions', amt('crAmt'))}
+      ${row('(A) Own account transfers', amt('cr_A'))}${row('(C) Non-business credits', amt('cr_C'), '', 1)}${row('(E) Loan disbursements', amt('cr_E'), '', 1)}
+      ${row('(G) Related party credits', amt('cr_G'), '', 1)}${row('(I) Returned cheque reversals', amt('cr_I'), '', 1)}${row('(P) Window dressing', amt('cr_P'), '', 1)}
+      ${row('Net business credits (excl. A+C+E+G+I+P)', amt('net'), 'hl')}${row('Total amount of debit transactions', amt('drAmt'))}
+      ${row('Own transactions (debit)', amt('dr_OWN'))}${row('Loan &amp; HP commitments', amt('dr_LOAN'))}${row('Payments to related parties', amt('dr_RP'))}
+      ${row('Outward returned cheques (no.)', cnt('drN_RTN'), '', 1)}${row('Net operating cash flow', amt('ncf'), 'hl')}</table></div></div>`;
+  }
+
+  function eodCard() {
+    const M = A.months;
+    return `<div class="card">${ttl('EOD Liquidity Metrics', '≈')}<div class="tw"><table><tr><th>Metric (RM)</th>${M.map((m) => `<th>${m.label}</th>`).join('')}<th>6M average</th></tr>
+      ${D.banks.map((b) => `<tr class="sec"><td colspan="${M.length + 2}">${esc(b.name)} · ${b.acct}</td></tr>${[['low', 'Lowest EOD'], ['high', 'Highest EOD'], ['avg', 'Average EOD'], ['close', 'Month-end closing']].map(([k, l]) => `<tr><td>${l}</td>${M.map((m) => `<td>${fmt(m.eod[b.id][k])}</td>`).join('')}<td>${k === 'avg' ? fmt(A.bankAvgEod[b.id]) : ''}</td></tr>`).join('')}`).join('')}</table></div></div>`;
+  }
+
+  function ledger() {
+    const sales = S.role === 'SALES';
+    const list = D.txns.filter((t) => {
+      const o = S.ov[t.id], e = eff(t);
+      if (F.month && !t.date.startsWith(F.month)) return false;
+      if (F.bank && t.bank !== F.bank) return false;
+      if (F.tag && e !== F.tag) return false;
+      if (F.q && !(t.desc + ' ' + t.party).toLowerCase().includes(F.q.toLowerCase())) return false;
+      if (F.only === 'ai' && aiState(t) === 'agree') return false;
+      if (F.only === 'chg' && !(o && (o.sales || o.remark))) return false;
+      if (F.only === 'pend' && !(o && o.sales && o.credit === 'PENDING')) return false;
+      return true;
+    });
+    const rows = list.map((t) => {
+      const o = S.ov[t.id] || {}, e = eff(t), [ai, conf, why] = AI[t.id], codes = t.cr ? CRC : DRC;
+      const credit = o.sales ? (o.credit === 'CONCUR' ? '<span class="tag g">Concurred</span>' : o.credit === 'REJECT' ? '<span class="tag r">Rejected</span>' : '<span class="tag a">On hold</span>') : '<span style="color:#94A3B8">—</span>';
+      const st = aiState(t);
+      const aiCell = st === 'agree' ? `<span class="tag g">Agrees</span> <span class="conf">${conf}%</span>`
+        : st === 'review' ? `<span class="tag a">Review</span> <span class="conf">${conf}%</span>`
+        : st === 'sales' ? `<span class="tag r">Does not support Sales</span> <span class="conf">${LBL[ai]} ${conf}%</span>`
+        : `<span class="tag p">${LBL[ai]}</span> <span class="conf">${conf}%</span>${sales && o.sales !== ai ? ` <button class="btn xs ai" data-use="${t.id}">Use</button>` : ''}`;
+      return `<tr class="${o.sales || o.remark ? 'chg' : ''}">
+        <td>${dmy(t.date)}</td><td class="l">${bankName(t.bank)}</td><td class="l" style="min-width:220px">${esc(t.desc)}</td>
+        <td>${t.dr ? fmt(t.dr) : ''}</td><td>${t.cr ? fmt(t.cr) : ''}</td>
+        <td class="l"><span class="tag s">${LBL[t.cat]}</span></td>
+        <td class="l">${aiCell}<div class="why">${esc(why)}</div></td>
+        <td class="l"><select class="inp" data-sales="${t.id}" ${sales ? '' : 'disabled'}>${opts(codes, o.sales || '', 'No change')}</select></td>
+        <td class="l">${credit}${o.sales ? `<div style="margin-top:4px;display:flex;gap:4px"><button class="btn xs ok ${o.credit === 'CONCUR' ? 'on' : ''}" data-cr="${t.id}:CONCUR" ${sales ? 'disabled' : ''}>Concur</button><button class="btn xs no ${o.credit === 'REJECT' ? 'on' : ''}" data-cr="${t.id}:REJECT" ${sales ? 'disabled' : ''}>Reject</button></div>` : ''}</td>
+        <td class="l"><input class="inp" data-rem="${t.id}" value="${esc(o.remark || '')}" placeholder="Add remark" style="width:190px"></td>
+        <td class="l"><b>${LBL[e]}</b></td></tr>`;
+    }).join('');
+    return `<div class="card" id="ledger">${ttl('Monthly Transaction Breakdown — Sales Reclassification vs Credit Concurrence', '⇄', `<span class="tag s">${list.length} of ${D.txns.length}</span>`)}
+      <p class="desc">${sales ? 'You are Sales: propose a new tag or use the AI suggestion. Proposals stay on hold until Credit concurs.' : 'You are Credit: concur or reject each Sales proposal. Only concurred tags change the figures.'}</p>
+      <div class="filters">
+        <select class="inp" data-f="month"><option value="">All months</option>${D.months.map((m) => `<option value="${m.key}" ${F.month === m.key ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
+        <select class="inp" data-f="bank"><option value="">Both banks</option>${D.banks.map((b) => `<option value="${b.id}" ${F.bank === b.id ? 'selected' : ''}>${bankName(b.id)}</option>`).join('')}</select>
+        <select class="inp" data-f="tag"><option value="">All effective tags</option>${opts([...CRC, ...DRC], F.tag)}</select>
+        <select class="inp" data-f="only"><option value="">All transactions</option><option value="ai" ${F.only === 'ai' ? 'selected' : ''}>AI flags</option><option value="pend" ${F.only === 'pend' ? 'selected' : ''}>Awaiting Credit</option><option value="chg" ${F.only === 'chg' ? 'selected' : ''}>Changed / remarked</option></select>
+        <input class="inp" data-f="q" placeholder="Search description" value="${esc(F.q)}" style="flex:1;min-width:160px">
+      </div>
+      <div class="tw tall"><table><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Description</th><th>Debit</th><th>Credit</th><th class="l">System tag</th><th class="l">AI review</th><th class="l">Sales reclassification</th><th class="l">Credit action</th><th class="l">Remark</th><th class="l">Effective tag</th></tr>${rows || '<tr><td colspan="11" style="text-align:center;color:#94A3B8;padding:18px">No transactions match</td></tr>'}</table></div></div>`;
+  }
+
+  function exceptions() {
+    const a = A, w = a.flags.window[0], rc = a.flags.returned[0], top = a.customers[0];
+    const auto = [
+      ['Window dressing', w ? `${RMf(w.cr)} counter cash deposit on ${dmy(w.date)}, withdrawn within days` : 'None detected', w ? ['Excluded', 'r'] : ['Clear', 'g']],
+      ['Outward returned cheque', rc ? `${a.flags.returned.length} cheque, ${RMf(rc.dr)}, returned ${dmy(rc.date)}` : 'None', rc ? ['Noted', 'a'] : ['Clear', 'g']],
+      ['Related party', `${RMf(a.total('dr_RP'))} paid out; ${RMf(a.total('cr_G'))} received from the director`, a.total('dr_RP') + a.total('cr_G') ? ['Excluded', 'a'] : ['Clear', 'g']],
+      ['Customer concentration', `Top customer ${esc(top.party)} at ${pct(top.share)} of business credits`, top.share <= 0.4 ? ['Within 40%', 'g'] : ['Above 40%', 'r']],
+      ['DSR / DSCR', `${pct(a.dsr)} / ${a.dscr.toFixed(2)}x at ${RMf(a.p.amount)}`, a.dsr <= 0.75 && a.dscr >= 1.25 ? ['Within policy', 'g'] : ['Outside policy', 'r']],
+    ];
+    return `<div class="card">${ttl('Exceptions Noted', '!', '<span class="tag p">AI-generated + manual</span>')}
+      <table>${auto.map(([k, v, [s, c]]) => `<tr><td style="width:190px">${k}</td><td class="l">${v}</td><td><span class="tag ${c}">${s}</span></td></tr>`).join('')}
+      ${S.exc.map((x, i) => `<tr><td>${esc(x.title)}</td><td class="l">${esc(x.note)} <span style="color:#94A3B8;font-size:11px">· ${esc(x.by)}</span></td><td><span class="tag ${x.sev}">${x.sev === 'r' ? 'High' : x.sev === 'a' ? 'Medium' : 'Low'}</span> <button class="btn xs" data-delx="${i}" title="Remove">✕</button></td></tr>`).join('')}</table>
+      <form id="excf" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><input class="inp" name="title" placeholder="Exception (e.g. Unexplained cash)" style="width:220px" required><input class="inp" name="note" placeholder="Details" style="flex:1;min-width:200px" required><select class="inp" name="sev"><option value="a">Medium</option><option value="r">High</option><option value="g">Low</option></select><button class="btn">Add exception</button></form></div>`;
+  }
+
+  function auditCard() {
+    return `<div class="card">${ttl('Change Log', '⟲', `<span class="tag s">${S.audit.length} change${S.audit.length === 1 ? '' : 's'}</span>`)}
+      <div class="audit">${S.audit.length ? S.audit.map((x) => `<div>${new Date(x.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })} · <b>${x.who}</b> · ${esc(x.what)}</div>`).join('') : '<div>No changes yet. Edits, Sales proposals and Credit decisions are logged here.</div>'}</div></div>`;
+  }
+
+  function render(keepFocus) {
+    const ae = document.activeElement, sel = ae && (ae.dataset.f || ae.dataset.p || ae.dataset.rem || ae.id), pos = ae && ae.selectionStart;
+    const y = window.scrollY, ly = document.querySelector('#ledger .tw')?.scrollTop;
+    document.getElementById('app').innerHTML = header() + aiCard() + summary() + ledger() + exceptions() + eodCard() + auditCard() + `<div class="foot">Sample data for demonstration · ${esc(COMPANY)} · ${D.company.appRef}</div>`;
+    window.scrollTo(0, y);
+    const tw = document.querySelector('#ledger .tw'); if (tw && ly) tw.scrollTop = ly;
+    const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;
+    if (keepFocus && sel) {
+      const el = document.querySelector(`[data-f="${sel}"],[data-p="${sel}"],[data-rem="${sel}"],#${CSS.escape(sel)}`);
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+    }
+    for (const k of Object.keys(prevK)) if (prevK[k] !== kpiVals()[k]) document.querySelector(`[data-k="${k}"]`)?.classList.add('flash');
+    prevK = kpiVals();
+    setTimeout(() => document.querySelectorAll('.kpi.flash').forEach((e) => e.classList.remove('flash')), 700);
+  }
+  const kpiVals = () => ({ inc: A.income.toFixed(0), com: A.inst.toFixed(0), rp: A.rp.toFixed(0), dsr: A.dsr.toFixed(4), dscr: A.dscr.toFixed(3), eod: A.combinedEod.toFixed(0) });
+  function recalc(keepFocus) { A = analyse(D, S.ov, S.p); render(keepFocus); }
+
+  // ---------------- events ----------------
+  const app = document.getElementById('app');
+  app.addEventListener('click', (e) => {
+    const b = e.target.closest('button,[data-ask]'); if (!b) return;
+    if (b.dataset.role) { S.role = b.dataset.role; render(); return; }
+    if (b.dataset.ask) { ask(b.dataset.ask); return; }
+    if (b.dataset.use) { const t = byId[b.dataset.use]; S.ov[t.id] = Object.assign({}, S.ov[t.id], { sales: AI[t.id][0], credit: 'PENDING' }); log(`Proposed AI tag for "${t.desc}": ${LBL[t.cat]} → ${LBL[AI[t.id][0]]}`); recalc(); toast('Sent to Credit for concurrence'); return; }
+    if (b.dataset.cr) { const [id, v] = b.dataset.cr.split(':'); const o = S.ov[id]; o.credit = o.credit === v ? 'PENDING' : v; log(`${o.credit === 'PENDING' ? 'Reopened' : v === 'CONCUR' ? 'Concurred' : 'Rejected'} "${byId[id].desc}" → ${LBL[o.sales]}`); recalc(); toast(v === 'CONCUR' && o.credit === 'CONCUR' ? 'Concurred: figures updated' : 'Updated'); return; }
+    if (b.dataset.delx) { const x = S.exc.splice(+b.dataset.delx, 1)[0]; log(`Removed exception "${x.title}"`); render(); return; }
+    const act = b.dataset.act;
+    if (act === 'save') { log('Saved analysis'); persist(); render(); toast(LEAD ? `Saved for lead ${LEAD}` : 'Saved'); }
+    if (act === 'reset' && confirm('Reset all edits, proposals, remarks and exceptions?')) { const role = S.role; S = DEF(); S.role = role; localStorage.removeItem(KEY); recalc(); toast('Reset to the original analysis'); }
+    if (act === 'csv') exportCsv();
+    if (act === 'showai') { F.only = 'ai'; render(); document.getElementById('ledger').scrollIntoView({ behavior: 'smooth' }); }
+    if (act === 'applyai') { let n = 0; for (const t of D.txns) if (aiState(t) === 'disagree' && (!S.ov[t.id] || S.ov[t.id].sales !== AI[t.id][0])) { S.ov[t.id] = Object.assign({}, S.ov[t.id], { sales: AI[t.id][0], credit: 'PENDING' }); n++; } log(`Proposed ${n} AI suggestion(s) to Credit`); recalc(); toast(`${n} proposal(s) sent to Credit`); }
+    if (act === 'concurall') { let n = 0; for (const [id, o] of Object.entries(S.ov)) if (o.sales && o.credit === 'PENDING' && AI[id][0] === o.sales) { o.credit = 'CONCUR'; n++; } log(`Concurred ${n} AI-backed proposal(s)`); recalc(); toast(n ? `${n} concurred: figures updated` : 'No pending proposal matches the AI'); }
+  });
+  app.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.sales) { const tx = byId[t.dataset.sales]; if (t.value) { S.ov[tx.id] = Object.assign({}, S.ov[tx.id], { sales: t.value, credit: 'PENDING' }); log(`Proposed "${tx.desc}": ${LBL[tx.cat]} → ${LBL[t.value]}`); } else if (S.ov[tx.id]) { delete S.ov[tx.id].sales; delete S.ov[tx.id].credit; log(`Withdrew proposal on "${tx.desc}"`); } recalc(); return; }
+    if (t.dataset.rem !== undefined && t.dataset.rem) { const id = t.dataset.rem; S.ov[id] = Object.assign({}, S.ov[id], { remark: t.value.trim() }); log(`Remark on "${byId[id].desc}": ${t.value.trim() || '(cleared)'}`); render(); return; }
+    if (t.dataset.p) { const k = t.dataset.p, v = k === 'stress' ? t.checked : Math.max(0, parseFloat(t.value) || 0); if (S.p[k] !== v) { log(`Changed ${k} to ${k === 'stress' ? (v ? 'on' : 'off') : v}`); S.p[k] = v; } recalc(); return; }
+    if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; render(); }
+  });
+  app.addEventListener('input', (e) => { const t = e.target; if (t.dataset.f === 'q') { F.q = t.value; clearTimeout(render.t); render.t = setTimeout(() => render(true), 200); } });
+  app.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (e.target.id === 'askf') { const i = document.getElementById('ask'); if (i.value.trim()) ask(i.value.trim()); }
+    if (e.target.id === 'excf') { const f = new FormData(e.target); S.exc.push({ title: f.get('title'), note: f.get('note'), sev: f.get('sev'), by: S.role === 'SALES' ? 'Sales (RM)' : 'Credit approver' }); log(`Added exception "${f.get('title')}"`); render(); }
+  });
+
+  function ask(text) {
+    chat.push({ t: text });
+    const s = text.toLowerCase();
+    if (/what if|scenario|instead/.test(s)) {
+      const money = s.match(/(\d+(?:\.\d+)?)\s*(k|m|mil|million)?\b/), months = s.match(/(\d+)\s*(?:months?|mths?)/), years = s.match(/(\d+)\s*(?:years?|yrs?)/);
+      if (money) { let amt = parseFloat(money[1]) * (money[2] ? (money[2] === 'k' ? 1e3 : 1e6) : 1); if (amt < 1000) amt *= 1000; answer.last = { amount: amt, tenure: months ? +months[1] : years ? +years[1] * 12 : S.p.tenure }; }
+    }
+    chat.push({ b: 1, t: '…', pending: 1 });
+    render();
+    setTimeout(() => { chat.pop(); chat.push({ b: 1, t: answer(text) }); render(); document.getElementById('ask')?.focus(); }, 450 + Math.random() * 350);
+  }
+
+  function exportCsv() {
+    const head = ['Date', 'Bank', 'Description', 'Debit', 'Credit', 'System tag', 'AI suggestion', 'AI confidence', 'Sales reclassification', 'Credit action', 'Remark', 'Effective tag'];
+    const csvq = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [head, ...D.txns.map((t) => { const o = S.ov[t.id] || {}; return [t.date, bankName(t.bank), t.desc, t.dr || '', t.cr || '', LBL[t.cat], LBL[AI[t.id][0]], AI[t.id][1] + '%', o.sales ? LBL[o.sales] : '', o.sales ? o.credit : '', o.remark || '', LBL[eff(t)]]; })].map((r) => r.map(csvq).join(','));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `BSA_${LEAD || 'demo'}_transactions.csv`; a.click();
+    log('Exported transactions to CSV'); toast('CSV downloaded');
+  }
+
+  recalc();
+})();
+</script>
+</body>
+</html>
