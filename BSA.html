@@ -264,7 +264,6 @@ const D = {"generated":"2026-12-13","company":{"name":"MAJU JAYA ENGINEERING SDN
   var PAGES = [
     ['BSA.html', 'Bank Statement Analyser'],
     ['Spreading.html', 'Financial Spreading'],
-    ['Scorecard.html', 'AI Scorecard'],
     ['DocCheck.html', 'Document Check'],
     ['CAM.html', 'CAM Report'],
   ];
@@ -455,7 +454,7 @@ const D = {"generated":"2026-12-13","company":{"name":"MAJU JAYA ENGINEERING SDN
         ${k('Returned cheques', `${rtn.length} out · ${inward} in`, rtn.length ? `Outward RM ${fmt0(rtnAmt)}` : 'None in 6 months', rtn.length ? 'a' : 'g')}
         ${k('DSR / DSCR', `${pct(a.dsr)} · ${a.dscr.toFixed(2)}x`, 'Policy ≤ 75% · ≥ 1.25x', a.dsr <= 0.75 && a.dscr >= 1.25 ? 'g' : 'r')}
       </div>
-      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><a class="btn" href="Scorecard.html${location.search}">Open AI scorecard</a><a class="btn pri" href="CAM.html${location.search}">Generate CAM →</a></div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><a class="btn" href="https://ai-scorecard.vercel.app/${location.search}" target="_blank" rel="noopener">Open AI scorecard ↗</a><a class="btn pri" href="CAM.html${location.search}">Generate CAM →</a></div>
     </div>`;
   }
 

@@ -280,7 +280,6 @@ const D = {"generated":"2026-12-13","company":{"name":"MAJU JAYA ENGINEERING SDN
   var PAGES = [
     ['BSA.html', 'Bank Statement Analyser'],
     ['Spreading.html', 'Financial Spreading'],
-    ['Scorecard.html', 'AI Scorecard'],
     ['DocCheck.html', 'Document Check'],
     ['CAM.html', 'CAM Report'],
   ];
@@ -327,7 +326,7 @@ function inputs() {
   document.getElementById('inputs').innerHTML =
     card('Bank statements', true, A.months.length + ' months · ' + Object.keys(ov).length + ' reclassification(s)', 'BSA.html') +
     card('Financial spreading', s ? true : 'def', s ? (s.adjusted ? s.adjusted + ' figure(s) adjusted' : 'As per accounts') : 'From management accounts', 'Spreading.html') +
-    card('AI scorecard', true, 'RS ' + SC.RS + ' / 15 · ' + SC.band, 'Scorecard.html') +
+    card('AI scorecard', true, 'RS ' + SC.RS + ' / 15 · ' + SC.band, 'https://ai-scorecard.vercel.app/') +
     card('Property valuation', true, F.valuer.split(' ')[0] + ' ' + F.valuer.split(' ')[1] + ' · OMV ' + RM(F.omv), '#') +
     card('Document check', (d || docs()).high ? 'warn' : true, (d || docs()).high + ' high, ' + (d || docs()).med + ' medium flag(s)', 'DocCheck.html');
 }
